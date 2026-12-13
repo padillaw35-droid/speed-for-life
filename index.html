@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed for Life · Speed Flying Béarn : où voler, en direct</title>
+<meta name="description" content="Speed for Life : score de volabilité de 631 décos des Pyrénées aux Alpes, carte 3D et satellite, balises en direct, finesse de ta voile du déco au posé, 722 parapentes homologués, pilotes en vol en direct.">
+<meta property="og:title" content="Speed for Life · Speed Flying Béarn : où voler, en direct">
+<meta property="og:description" content="631 décos, carte 3D, balises live, finesse de ta voile, pilotes en vol.">
+<meta property="og:image" content="img/carte_proche.jpg">
+<meta name="theme-color" content="#060b14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪂</text></svg>">
+<style>
+  :root { --fond:#060b14; --carte:#0d1626; --bord:#1b2a40; --texte:#e6f3ff; --pale:#8aa4bf; --or:#ffb43a; --vert:#3dff8a; --violet:#a46bff; }
+  * { box-sizing:border-box }
+  html { scroll-behavior:smooth }
+  body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.6 'Segoe UI', system-ui, -apple-system, sans-serif; overflow-x:hidden }
+  a { color:inherit }
+  .conteneur { max-width:1160px; margin:0 auto; padding:0 24px }
+  nav { position:fixed; inset:0 0 auto; z-index:20; backdrop-filter:blur(14px); background:rgba(6,11,20,.72); border-bottom:1px solid var(--bord) }
+  nav .conteneur { display:flex; align-items:center; gap:28px; height:64px }
+  .logo { font-weight:900; font-size:22px; color:var(--or); text-decoration:none; letter-spacing:-.5px }
+  nav .liens { display:flex; gap:22px; margin-left:auto; font-size:14px }
+  nav .liens a { text-decoration:none; color:var(--pale) } nav .liens a:hover { color:var(--texte) }
+  .bouton { white-space:nowrap; display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border-radius:14px; font-weight:700; text-decoration:none; transition:transform .2s, box-shadow .2s }
+  .bouton.plein { background:var(--or); color:#1b1200; box-shadow:0 10px 40px -10px rgba(255,180,58,.6) }
+  .bouton.vide { border:1.5px solid var(--or); color:var(--or) }
+  .bouton:hover { transform:translateY(-2px) }
+  nav .bouton { padding:9px 16px; font-size:14px }
+
+  header { position:relative; min-height:100vh; display:flex; align-items:center; padding:110px 0 60px; overflow:hidden }
+  header::before { content:''; position:absolute; inset:-40px; background:url(img/satellite.jpg) center/cover; filter:blur(3px) saturate(1.2) brightness(.45); transform:scale(1.08); animation:derive 40s ease-in-out infinite alternate }
+  header::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 70% 40%, transparent 0, var(--fond) 75%), linear-gradient(to bottom, transparent 60%, var(--fond)) }
+  @keyframes derive { to { transform:scale(1.18) translate(-30px, 20px) } }
+  header .conteneur { position:relative; z-index:1; display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center }
+  .pastille { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--bord); background:rgba(13,22,38,.7); border-radius:99px; font-size:13px; color:var(--pale) }
+  .pastille i { width:8px; height:8px; border-radius:50%; background:var(--vert); box-shadow:0 0 12px var(--vert); animation:pouls 1.6s infinite }
+  @keyframes pouls { 50% { opacity:.3 } }
+  h1 { font-size:clamp(38px, 5vw, 62px); line-height:1.04; margin:18px 0; letter-spacing:-2px; font-weight:900 }
+  h1 em { font-style:normal; background:linear-gradient(90deg, var(--or), #ff7a3a); -webkit-background-clip:text; background-clip:text; color:transparent }
+  .accroche { font-size:19px; color:var(--pale); max-width:560px }
+  .actions { display:flex; gap:14px; flex-wrap:wrap; margin:30px 0 34px }
+  .chiffres { display:flex; gap:34px; flex-wrap:wrap }
+  .chiffres b { display:block; font-size:30px; color:var(--texte); font-weight:800 }
+  .chiffres span { font-size:13px; color:var(--pale) }
+  .telephone { position:relative; width:300px; margin:auto; aspect-ratio:390/844; border-radius:44px; padding:10px; background:linear-gradient(145deg, #2a3a52, #0b1220); box-shadow:0 40px 90px -20px rgba(0,0,0,.8), 0 0 0 1px #33465f inset }
+  .telephone .ecran { position:relative; width:100%; height:100%; border-radius:35px; overflow:hidden; background:#000 }
+  .telephone img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1s }
+  .telephone img.vu { opacity:1 }
+  .telephone::before { content:''; position:absolute; top:18px; left:50%; width:90px; height:24px; transform:translateX(-50%); background:#000; border-radius:20px; z-index:2 }
+
+  section { padding:100px 0 }
+  .titre-section { text-align:center; max-width:720px; margin:0 auto 60px }
+  .titre-section small { color:var(--or); font-weight:700; letter-spacing:2px; text-transform:uppercase; font-size:13px }
+  h2 { font-size:clamp(30px, 4vw, 46px); line-height:1.1; letter-spacing:-1px; margin:10px 0 14px }
+  .titre-section p { color:var(--pale); font-size:17px }
+
+  .etape { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; margin:0 auto 110px; max-width:1040px }
+  .etape:nth-child(even) .visuel { order:2 }
+  .etape .numero { font-size:14px; font-weight:800; color:var(--or) }
+  .etape h3 { font-size:30px; margin:6px 0 12px; letter-spacing:-.5px }
+  .etape p { color:var(--pale) }
+  .etape ul { padding:0; list-style:none; color:var(--pale) }
+  .etape li { padding-left:26px; position:relative; margin:9px 0 }
+  .etape li::before { content:'✓'; position:absolute; left:0; color:var(--vert); font-weight:800 }
+  .visuel { position:relative; display:flex; justify-content:center }
+  .visuel img { width:290px; border-radius:30px; border:8px solid #16233a; box-shadow:0 30px 70px -20px rgba(0,0,0,.8) }
+  .visuel img + img { position:absolute; width:210px; right:4%; bottom:-30px; border-width:6px }
+  .halo { position:absolute; width:340px; height:340px; border-radius:50%; background:radial-gradient(var(--or), transparent 70%); opacity:.13; filter:blur(20px); top:10%; z-index:-1 }
+
+  .grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px }
+  .tuile { background:var(--carte); border:1px solid var(--bord); border-radius:20px; padding:24px; transition:transform .3s, border-color .3s }
+  .tuile:hover { transform:translateY(-4px); border-color:#2e4566 }
+  .tuile .ico { font-size:30px }
+  .tuile h4 { margin:10px 0 6px; font-size:18px }
+  .tuile p { margin:0; color:var(--pale); font-size:14.5px }
+
+  .direct { background:linear-gradient(180deg, transparent, #0a1424 20%, #0a1424 80%, transparent) }
+  .cadre-carte { position:relative; border-radius:26px; overflow:hidden; border:1px solid var(--bord); box-shadow:0 40px 100px -30px rgba(0,0,0,.9); aspect-ratio:16/9; background:#020812 }
+  .cadre-carte iframe { position:absolute; inset:0; width:100%; height:100%; border:0 }
+  .cadre-carte .voile-clic { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:url(img/carte_proche.jpg) center/cover; cursor:pointer }
+  .cadre-carte .voile-clic::before { content:''; position:absolute; inset:0; background:rgba(2,8,18,.55) }
+  .cadre-carte .voile-clic > * { position:relative }
+  .compteurs { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-top:22px }
+  .compteur { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:18px 20px }
+  .compteur b { font-size:28px; display:block }
+  .compteur span { color:var(--pale); font-size:13.5px }
+
+  .appel { text-align:center; padding:120px 0 }
+  .appel h2 { max-width:760px; margin:0 auto 18px }
+  footer { border-top:1px solid var(--bord); padding:34px 0; color:var(--pale); font-size:13px }
+  footer .conteneur { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap }
+
+  .apparait { opacity:0; transform:translateY(30px); transition:opacity .9s, transform .9s }
+  .apparait.vu { opacity:1; transform:none }
+  #burger { display:none; background:none; border:1px solid var(--bord); color:var(--texte); border-radius:10px; width:42px; height:38px; font-size:20px; cursor:pointer }
+  nav { transition:transform .3s }
+  nav.cache { transform:translateY(-100%) }
+  @media (max-width:860px) {
+    nav .conteneur { gap:10px; height:56px }
+    .logo { font-size:18px; white-space:nowrap }
+    nav .liens { display:none; position:absolute; top:56px; left:12px; right:12px; flex-direction:column; gap:0; margin:0;
+      background:rgba(10,18,32,.97); border:1px solid var(--bord); border-radius:16px; padding:6px; box-shadow:0 20px 50px -10px rgba(0,0,0,.8) }
+    nav .liens.ouvert { display:flex }
+    nav .liens a { padding:13px 14px; font-size:16px; color:var(--texte); border-radius:10px }
+    nav .liens a:active { background:#16233a }
+    #burger { display:block; margin-left:auto }
+    nav .bouton { padding:8px 12px; font-size:13px }
+    .logo small { display:none }
+    header { min-height:auto; padding:84px 0 40px }
+    header .conteneur { gap:28px }
+    h1 { font-size:40px; letter-spacing:-1px }
+    .accroche { font-size:16.5px }
+    .actions { margin:22px 0 26px }
+    .actions .bouton { flex:1; justify-content:center }
+    .chiffres { display:grid; grid-template-columns:1fr 1fr; gap:16px 20px }
+    .chiffres b { font-size:24px }
+    section { padding:56px 0 }
+    .titre-section { margin-bottom:34px }
+    .etape { margin-bottom:64px; gap:26px }
+    .etape h3 { font-size:24px }
+    .visuel img { width:230px; border-radius:24px; border-width:6px }
+    .tuile { padding:18px }
+    .appel { padding:70px 0 }
+    header .conteneur, .etape { grid-template-columns:1fr }
+    .etape:nth-child(even) .visuel { order:0 }
+    .telephone { width:200px }
+    .visuel img + img { display:none }
+    .cadre-carte { aspect-ratio:3/4 }
+  }
+  .communaute { background:radial-gradient(ellipse at 50% 0, rgba(164,107,255,.16), transparent 60%) }
+  .social { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:34px }
+  .social a { min-width:210px; justify-content:center }
+  .bouton.insta { background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); color:#fff }
+  .bouton.tiktok { background:#000; color:#fff; border:1.5px solid #25f4ee; box-shadow:4px 4px 0 #fe2c55 }
+  .bulle { display:inline-flex; align-items:center; gap:8px; padding:6px 12px 6px 6px; border-radius:99px; background:var(--carte); border:1px solid var(--bord); font-size:13px; font-weight:700 }
+  .bulle i { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-style:normal }
+  .bulles { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:0 0 30px }
+  @media (prefers-reduced-motion:reduce) { *, header::before { animation:none !important; transition:none !important } }
+</style>
+</head>
+<body>
+<nav><div class="conteneur">
+  <a class="logo" href="#">🪂 Speed for Life <small style="font-size:11px;letter-spacing:2px;color:var(--pale);font-weight:600">SPEED FLYING BÉARN</small></a>
+  <div class="liens"><a href="#communaute">Communauté</a><a href="#comment">Comment ça marche</a><a href="#options">Toutes les options</a><a href="#direct">En direct</a><a href="#securite">Sécurité</a></div>
+  <button id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+  <a class="bouton plein" href="carte.html">Carte en direct</a>
+</div></nav>
+
+<header><div class="conteneur">
+  <div>
+    <div style="font-weight:800;letter-spacing:4px;color:var(--or);font-size:14px;margin-bottom:14px">SPEED FOR LIFE · LE RÉSEAU SOCIAL DU SPEED FLYING</div>
+    <span class="pastille"><i></i><span id="etatDirect">Connexion au direct…</span></span>
+    <h1>Speed for Life, bien plus qu'une application : <em>c'est un réseau social.</em></h1>
+    <p class="accroche">Pilotes et randonneurs, ensemble sur la même carte : vois qui vole et qui marche en ce moment, avec sa photo et son tracé en direct, pose ton bivouac et rejoins celui des autres. Et toujours le vent de chaque déco, les balises et le relief pour savoir où ça vole, maintenant.</p>
+    <div class="actions">
+      <a class="bouton plein" href="carte.html">🗺️ Rejoindre la carte en direct</a>
+      <a class="bouton vide" href="#communaute">👥 Découvrir la communauté</a>
+    </div>
+    <div class="chiffres">
+      <div><b>631</b><span>décos notés</span></div>
+      <div><b>17</b><span>régions</span></div>
+      <div><b>722</b><span>parapentes homologués</span></div>
+      <div><b id="nbBalises">—</b><span>balises en direct</span></div>
+    </div>
+  </div>
+  <div class="telephone"><div class="ecran" id="diaporama">
+    <img src="img/voler.jpg" alt="Écran Voler : score de chaque déco" class="vu">
+    <img src="img/carte_proche.jpg" alt="Carte 3D du relief">
+    <img src="img/satellite.jpg" alt="Vue satellite">
+    <img src="img/voile_parapente.jpg" alt="Choix de la voile">
+    <img src="img/regions.jpg" alt="Choix de la région">
+  </div></div>
+</div></header>
+
+<section id="communaute" class="communaute"><div class="conteneur">
+  <div class="titre-section apparait"><small>Réseau social</small><h2>Bien plus qu'une application : une communauté</h2>
+    <p>Speed for Life relie ceux qui volent, ceux qui montent au déco et ceux qui dorment là-haut. Un pseudo, une photo, et tu fais partie de la carte.</p></div>
+  <div class="bulles apparait">
+    <span class="bulle"><i style="background:#7a1ea0">🪂</i><b id="nbVol">—</b>&nbsp;en vol</span>
+    <span class="bulle"><i style="background:#148c4b">🥾</i><b id="nbRando">—</b>&nbsp;en rando</span>
+    <span class="bulle"><i style="background:#ffd166">⛺</i><b id="nbBiv">—</b>&nbsp;bivouacs à venir</span>
+  </div>
+  <div class="grille apparait">
+    <div class="tuile"><div class="ico">🧑‍🚀</div><h4>Ton profil, ta photo</h4><p>Un pseudo et une photo de profil, affichés en direct sur ta position pendant tes vols, tes randos et sur tes bivouacs. Pas d'e-mail, pas de mot de passe.</p></div>
+    <div class="tuile"><div class="ico">🪂</div><h4>Ton vol en direct, avec son tracé</h4><p>Active ton tracé : les autres voient ta voile avancer sur le relief, ton altitude, ta vitesse et la ligne violette du chemin déjà volé.</p></div>
+    <div class="tuile"><div class="ico">🥾</div><h4>Ta rando en temps réel</h4><p>Montée au déco suivie au GPS : ta position et ton chemin en vert, distance, dénivelé, durée. Tes potes savent où tu en es.</p></div>
+    <div class="tuile"><div class="ico">⛺</div><h4>Bivouacs à rejoindre</h4><p>Pose ton bivouac sur la carte : nom, nuit, places et pour qui (speed, randonneurs, familles, entre amis…). Les autres cliquent « ✋ Je viens ».</p></div>
+    <div class="tuile"><div class="ico">🅿️</div><h4>Je me suis garé là</h4><p>Un geste en sortant de la voiture, et l'itinéraire à pied pour la retrouver après le posé.</p></div>
+    <div class="tuile"><div class="ico">🤝</div><h4>Plus sûr ensemble</h4><p>Savoir qui est en l'air, qui est sur le sentier et où il est : la montagne se partage mieux à plusieurs.</p></div>
+  </div>
+  <div class="social apparait" id="reseaux" style="display:none">
+    <a class="bouton insta" id="lienInsta" target="_blank" rel="noopener">📸 Suis-nous sur Instagram</a>
+    <a class="bouton tiktok" id="lienTiktok" target="_blank" rel="noopener">🎵 Suis-nous sur TikTok</a>
+  </div>
+  <p style="text-align:center;color:var(--pale);margin-top:22px">Partage tes vols avec <b style="color:var(--or)">#speedforlife</b> · partage toujours volontaire, ta position disparaît 15 minutes après.</p>
+</div></section>
+
+<section id="comment"><div class="conteneur">
+  <div class="titre-section apparait"><small>Pas à pas</small><h2>De « ça vole ? » au posé, en 6 gestes</h2>
+    <p>L'application se prend en main en une minute. Voici chaque écran, dans l'ordre où tu t'en sers.</p></div>
+
+  <div class="etape apparait">
+    <div class="visuel"><span class="halo"></span><img src="img/regions.jpg" alt="Écran Régions"><img src="img/region_liste.jpg" alt="Liste des décos d'une région"></div>
+    <div><span class="numero">01 · RÉGIONS</span><h3>Choisis où tu veux voler</h3>
+      <p>17 régions, des Pyrénées-Atlantiques à la Haute-Savoie, plus la Corse : 631 décos recensés, avec altitude, orientation déduite du relief, pente et posés.</p>
+      <ul><li>« La région la plus proche de moi » par GPS</li><li>Filtre Speed (pente ≥ 30 %) ou tous les décos</li><li>Tes spots perso et favoris sont toujours gardés</li></ul></div>
+  </div>
+
+  <div class="etape apparait">
+    <div class="visuel"><span class="halo"></span><img src="img/voler.jpg" alt="Écran Voler"><img src="img/previs.jpg" alt="Prévisions heure par heure"></div>
+    <div><span class="numero">02 · VOLER</span><h3>Un score de 0 à 100 pour chaque déco</h3>
+      <p>Le vent au déco et en altitude, les rafales, le foehn, les orages et les nuages bas sont combinés en une note simple. Tu vois tout de suite où et quand ça vole.</p>
+      <ul><li>Maintenant, aujourd'hui, demain et jusqu'à J+4</li><li>Meilleur créneau horaire de la journée</li><li>Vent du quart d'heure sur 4 modèles météo, recalé sur la balise la plus proche</li></ul></div>
+  </div>
+
+  <div class="etape apparait">
+    <div class="visuel"><span class="halo"></span><img src="img/carte_proche.jpg" alt="Carte 3D"><img src="img/satellite.jpg" alt="Satellite"></div>
+    <div><span class="numero">03 · CARTE 3D</span><h3>Le relief en 3D, en 2D ou en satellite</h3>
+      <p>Une vraie carte de montagne : relief exagéré en 3D, vue 2D à plat, ou photo satellite IGN. Les décos sont colorés selon leur score, avec la flèche du vent.</p>
+      <ul><li>Bascule 2D / 3D et Carte / Satellite d'un geste</li><li>Sentiers balisés et parkings</li><li>Lignes électriques et câbles affichés en rouge</li></ul></div>
+  </div>
+
+  <div class="etape apparait">
+    <div class="visuel"><span class="halo"></span><img src="img/finesse.jpg" alt="Calque de finesse"></div>
+    <div><span class="numero">04 · FINESSE</span><h3>Est-ce que ta voile arrive au posé ?</h3>
+      <p>Touche un déco : Speed for Life dessine la zone que ta voile peut atteindre, en tenant compte de sa finesse, du vent et du relief, puis te dit pour chaque posé ce qu'il te reste.</p>
+      <ul><li>Calcul sur 72 directions, relief réel tous les 120 m</li><li>« +227 m » d'avance, « manque 80 m » ou « ✗ relief »</li><li>S'adapte à la voile et au poids choisis</li></ul></div>
+  </div>
+
+  <div class="etape apparait">
+    <div class="visuel"><span class="halo"></span><img src="img/voile_parapente.jpg" alt="Choix de la voile"><img src="img/voile_descriptif.jpg" alt="Descriptif constructeur"></div>
+    <div><span class="numero">05 · TA VOILE</span><h3>42 speed wings et 722 parapentes</h3>
+      <p>Toutes les speed wings et mini-voiles depuis 2015, et 722 parapentes de 58 marques avec leurs données d'homologation officielles (DHV et Air Turquoise).</p>
+      <ul><li>Fourchette de poids, poids de voile, surface projetée</li><li>Alerte si tu es hors fourchette</li><li>Descriptif complet : classe, public visé, révision, tissu, normes</li></ul></div>
+  </div>
+
+  <div class="etape apparait">
+    <div class="visuel"><span class="halo"></span><img src="img/carnet.jpg" alt="Carnet de vol"><img src="img/partage.jpg" alt="Pilotes en direct"></div>
+    <div><span class="numero">06 · EN VOL</span><h3>Enregistre ton vol, revois-le en 3D</h3>
+      <p>Le GPS trace ton vol en direct sur le relief, puis tu le rejoues en 3D et tu l'exportes en GPX. Si tu veux, toute la communauté te voit voler en direct, avec ta photo et ton tracé.</p>
+      <ul><li>Carnet de vol qui affine ton score</li><li>Partage facultatif, sous pseudo et photo de profil</li><li>Ta position disparaît 15 minutes après le vol</li></ul></div>
+  </div>
+</div></section>
+
+<section id="options" style="padding-top:20px"><div class="conteneur">
+  <div class="titre-section apparait"><small>Toutes les options</small><h2>Tout ce que Speed for Life sait faire</h2></div>
+  <div class="grille apparait">
+    <div class="tuile"><div class="ico">📡</div><h4>Balises en direct</h4><p>Pioupiou, FFVL, WindsMobi, MétéoSuisse et 78 stations Météo-France, fusionnées sur la carte.</p></div>
+    <div class="tuile"><div class="ico">🌬️</div><h4>Vent animé</h4><p>Courant d'air animé, vents en altitude par niveau, animation heure par heure sur 12 jours.</p></div>
+    <div class="tuile"><div class="ico">🌧️</div><h4>Radar de pluie</h4><p>Le radar en temps réel par-dessus le relief pour voir arriver les averses.</p></div>
+    <div class="tuile"><div class="ico">⚡</div><h4>Obstacles aériens</h4><p>Lignes haute tension, électriques, téléphone et câbles autour de chaque déco, avec alerte si une ligne coupe la trajectoire.</p></div>
+    <div class="tuile"><div class="ico">🥾</div><h4>Accès à pied</h4><p>Parkings les plus proches, sentiers balisés et itinéraire jusqu'au déco.</p></div>
+    <div class="tuile"><div class="ico">🎯</div><h4>Posés</h4><p>Jusqu'à 4 atterrissages par déco, avec la finesse nécessaire pour chacun.</p></div>
+    <div class="tuile"><div class="ico">🧭</div><h4>Spots autour de moi</h4><p>Import des décollages OpenStreetMap dans un rayon de 20, 40 ou 80 km.</p></div>
+    <div class="tuile"><div class="ico">🛡️</div><h4>Garantie et entretien</h4><p>Dates d'achat et de révision, rappel des 24 mois, conseils pour garder ta garantie.</p></div>
+    <div class="tuile"><div class="ico">🎬</div><h4>Replay 3D et GPX</h4><p>Ton vol rejoué en 3D sur le relief, statistiques, export GPX.</p></div>
+    <div class="tuile"><div class="ico">👥</div><h4>Pilotes et randonneurs en direct</h4><p>Qui vole et qui marche en ce moment, avec photo, altitude, vitesse et le tracé déjà fait.</p></div>
+    <div class="tuile"><div class="ico">⛺</div><h4>Bivouacs</h4><p>Zones de bivouac posées par la communauté, avec la liste de ceux qui viennent.</p></div>
+    <div class="tuile"><div class="ico">🔥</div><h4>Thermiques et neige</h4><p>Colonnes thermiques animées (chaud qui monte, froid qui descend), iso 0 °C, neige au sol et chutes de neige sur chaque déco.</p></div>
+    <div class="tuile"><div class="ico">🔒</div><h4>Vie privée</h4><p>Pas de compte, pas d'e-mail. Tes réglages restent sur ton téléphone ; tu choisis ce que tu partages.</p></div>
+  </div>
+</div></section>
+
+<section id="direct" class="direct"><div class="conteneur">
+  <div class="titre-section apparait"><small>En direct</small><h2>La carte de vol Speed for Life, en temps réel</h2>
+    <p>Décos notés, balises, vents, thermiques, neige, zones de finesse par voile, obstacles, pilotes et randonneurs en direct. Elle se met à jour toute seule pendant que tu la regardes.</p></div>
+  <div class="cadre-carte apparait" id="cadreCarte">
+    <div class="voile-clic" id="lancerCarte"><span class="bouton plein">▶ Charger la carte 3D en direct</span><small style="color:#cfe3f5">Environ 5 Mo · s'ouvre en plein écran sur téléphone</small></div>
+  </div>
+  <div class="compteurs">
+    <div class="compteur"><b id="nbPilotes">—</b><span>pilotes et randonneurs en direct</span></div>
+    <div class="compteur"><b id="nbBalises2">—</b><span>balises qui émettent</span></div>
+    <div class="compteur"><b id="meilleur">—</b><span>meilleur déco en ce moment</span></div>
+    <div class="compteur"><b id="majDirect">—</b><span>dernière mise à jour</span></div>
+  </div>
+  <p style="text-align:center;margin-top:26px"><a class="bouton vide" href="carte.html">Ouvrir la carte en plein écran ↗</a></p>
+</div></section>
+
+<section id="securite" style="padding-top:40px"><div class="conteneur">
+  <div class="titre-section apparait"><small>Sécurité</small><h2>Une aide à la décision, pas une autorisation de vol</h2>
+    <p>Speed for Life t'aide à choisir, mais c'est toi qui décides sur place. Regarde la manche à air, les balises et le ciel, et respecte la réglementation des sites. Finesse et vitesse sont des estimations : mesure les tiennes sur une trace de vol. Ne vole jamais hors de la fourchette de poids du constructeur.</p></div>
+</div></section>
+
+<div class="appel"><div class="conteneur apparait">
+  <h2>Rejoins la communauté Speed for Life</h2>
+  <p style="color:var(--pale);margin-bottom:30px">Application Android (iPhone bientôt), carte en direct gratuite. Un pseudo, une photo, et c'est parti.</p>
+  <a class="bouton plein" href="carte.html">🗺️ Voir qui vole maintenant</a>
+</div></div>
+
+<footer><div class="conteneur">
+  <span>© Speed for Life · Données : © contributeurs OpenStreetMap (ODbL), relief AWS Terrain Tiles, IGN Géoplateforme, Open-Meteo, Pioupiou, homologations DHV et Air Turquoise.</span>
+  <span>Speed for Life · Speed Flying Béarn 🪂</span>
+</div></footer>
+
+<script>
+// téléphone ou ordinateur
+const telephone = matchMedia('(max-width: 860px)');
+const liens = document.querySelector('nav .liens'), burger = document.getElementById('burger');
+const fermerMenu = () => { liens.classList.remove('ouvert'); burger.textContent = '☰'; burger.setAttribute('aria-expanded', 'false'); };
+burger.onclick = (e) => { e.stopPropagation(); const o = liens.classList.toggle('ouvert'); burger.textContent = o ? '✕' : '☰'; burger.setAttribute('aria-expanded', String(o)); };
+liens.querySelectorAll('a').forEach((a) => a.addEventListener('click', fermerMenu));
+document.addEventListener('click', (e) => { if (!e.target.closest('nav')) fermerMenu(); });
+let yAvant = scrollY;                                    // sur téléphone, la barre se cache quand on descend et revient quand on remonte
+addEventListener('scroll', () => { const nav = document.querySelector('nav');
+  if (telephone.matches && scrollY > 120 && scrollY > yAvant && !liens.classList.contains('ouvert')) nav.classList.add('cache'); else nav.classList.remove('cache');
+  yAvant = scrollY; }, { passive: true });
+// diaporama du téléphone
+const imgs = [...document.querySelectorAll('#diaporama img')]; let k = 0;
+setInterval(() => { imgs[k].classList.remove('vu'); k = (k + 1) % imgs.length; imgs[k].classList.add('vu'); }, 3200);
+// apparition au défilement
+const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); obs.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.apparait').forEach((el) => obs.observe(el));
+// carte chargée seulement sur demande (5 Mo)
+document.getElementById('lancerCarte').onclick = () => {
+  if (telephone.matches) { location.href = 'carte.html'; return; }   // sur téléphone : carte en plein écran, plus confortable
+  document.getElementById('cadreCarte').innerHTML = '<iframe src="carte.html" title="Carte de vol Speed for Life en direct" allow="geolocation; fullscreen"></iframe>';
+};
+// direct : ce que le site publie + pilotes en vol (Supabase, lecture seule)
+// comptes Instagram et TikTok de Speed for Life (sans le @) : les boutons apparaissent quand ils sont remplis
+const RESEAUX = { instagram: 'willy40500', tiktok: 'willy40090' };
+(() => { const n = (x) => String(x || '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '');
+  const i = n(RESEAUX.instagram), t = n(RESEAUX.tiktok);
+  if (i) document.getElementById('lienInsta').href = `https://www.instagram.com/${i}/`; else document.getElementById('lienInsta').remove();
+  if (t) document.getElementById('lienTiktok').href = `https://www.tiktok.com/@${t}`; else document.getElementById('lienTiktok').remove();
+  if (i || t) document.getElementById('reseaux').style.display = ''; })();
+const SUPA = { url: 'https://ubwqyophrtgkfzymowjs.supabase.co', cle: 'sb_publishable_qkxcBxkFMY8cfA86dg5B5Q_6F-L2-B-' };
+const ecrire = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+async function direct() {
+  try {
+    const d = await (await fetch('direct.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    const nb = (d.balises || []).length; ecrire('nbBalises', nb); ecrire('nbBalises2', nb);
+    const tous = [...(d.spots || []).map((s) => [s.nom, s.score]), ...(d.catalogue || []).map((c) => [c[0], c[1]])].filter((x) => x[1] != null);
+    tous.sort((a, b) => b[1] - a[1]);
+    if (tous[0]) ecrire('meilleur', tous[0][1] + '/100'), document.getElementById('meilleur').title = tous[0][0];
+    if (tous[0]) document.querySelector('#meilleur + span').textContent = 'meilleur déco : ' + tous[0][0];
+    if (d.maj) { const m = new Date(d.maj.replace(/(\d{2})(\d{2})$/, '$1:$2')); const min = Math.round((Date.now() - m) / 60000);
+      ecrire('majDirect', isNaN(min) ? '—' : min < 1 ? "à l'instant" : `il y a ${min} min`);
+      ecrire('etatDirect', isNaN(min) || min > 30 ? 'Carte en direct' : `En direct · mis à jour il y a ${Math.max(min, 0)} min`); }
+  } catch (e) { ecrire('etatDirect', 'Carte en direct'); }
+  try {
+    const depuis = new Date(Date.now() - 15 * 60000).toISOString();
+    const h = { headers: { apikey: SUPA.cle, Authorization: 'Bearer ' + SUPA.cle } };
+    const r = await fetch(`${SUPA.url}/rest/v1/pilotes_en_vol?select=*&maj=gt.${depuis}`, h);
+    if (r.ok) { const l = await r.json(), rando = l.filter((p) => p.activite === 'rando').length;
+      ecrire('nbPilotes', l.length); ecrire('nbVol', l.length - rando); ecrire('nbRando', rando); }
+    const b = await fetch(`${SUPA.url}/rest/v1/bivouacs?select=id`, h);
+    ecrire('nbBiv', b.ok ? (await b.json()).length : 0);
+  } catch (e) {}
+}
+direct(); setInterval(direct, 60000);
+</script>
+</body>
+</html>
