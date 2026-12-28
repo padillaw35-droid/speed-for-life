@@ -1,0 +1,11 @@
+name: Contrôle de l'espace adhérents (à la main)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u outils/verif.py
