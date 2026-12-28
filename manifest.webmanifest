@@ -1,0 +1,30 @@
+{
+ "name": "Speed 4 Life",
+ "short_name": "Speed 4 Life",
+ "description": "Speed flying : où voler, vent, neige et balises en direct.",
+ "lang": "fr",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#060b14",
+ "theme_color": "#060b14",
+ "icons": [
+  {
+   "src": "img/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icone-android-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
