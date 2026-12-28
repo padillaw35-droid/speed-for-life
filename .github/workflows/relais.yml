@@ -1,0 +1,36 @@
+name: Mise à jour automatique (relais quand l'ordinateur est éteint)
+on:
+  schedule:
+    - cron: "11,31,51 * * * *"
+  workflow_dispatch:
+  push:
+    paths: ["outils/secours.py", ".github/workflows/relais.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: relais
+jobs:
+  relais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Neige et thermiques
+        run: python3 outils/secours.py ${{ github.event_name != 'schedule' && '--forcer' || '' }}
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -n "$(git status --porcelain)" ] || { echo "Rien de nouveau."; exit 0; }
+          mkdir /tmp/neuf && cp ciel.json thermiques.json relais.json /tmp/neuf/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for essai in 1 2 3; do
+            git fetch -q --depth 1 origin main && git reset -q --hard FETCH_HEAD
+            cp /tmp/neuf/*.json .
+            git add ciel.json thermiques.json relais.json
+            git commit -qm "Relais automatique : neige et thermiques" && git push -q origin HEAD:main && break
+            sleep 5
+          done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
