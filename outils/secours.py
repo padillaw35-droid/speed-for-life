@@ -48,10 +48,18 @@ def meteo(points, champs):
                 with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "speed-for-life"}), timeout=60) as r:
                     d = json.loads(r.read())
                 break
-            except (urllib.error.URLError, TimeoutError):
+            except urllib.error.HTTPError as erreur:
+                raison = erreur.read().decode("utf-8", "replace")[:200]
+                print(f"lot {i // LOT + 1} : refus {erreur.code} {raison}", flush=True)
+                # quota de l'heure ou du jour épuisé pour cette adresse partagée : inutile d'insister, la suivante sera différente
+                if essai == 3 or erreur.code != 429 or "inutely" not in raison:
+                    sys.exit("Service météo saturé depuis cette machine : nouvel essai au prochain passage.")
+                time.sleep(62)
+            except (urllib.error.URLError, TimeoutError) as erreur:
+                print(f"lot {i // LOT + 1} : {erreur}", flush=True)
                 if essai == 3:
                     raise
-                time.sleep(62)
+                time.sleep(10)
         d = d if isinstance(d, list) else [d]
         if len(d) != len(lot):
             raise RuntimeError("réponse météo incomplète")
@@ -131,5 +139,6 @@ if __name__ == "__main__":
     if "--forcer" not in sys.argv and (pc < 40 or age_min(dernier) < 170):
         print(f"Rien à faire : ordinateur vu il y a {pc:.0f} min, dernier relais il y a {age_min(dernier):.0f} min.")
         sys.exit()
-    print("neige :", ciel(), "décos ; thermiques :", thermiques(), "points")
+    print("neige :", ciel(), "décos", flush=True)
+    print("thermiques :", thermiques(), "points", flush=True)
     ecrire("relais.json", {"maj": datetime.now(ZoneInfo("Europe/Paris")).isoformat(timespec="seconds")})
