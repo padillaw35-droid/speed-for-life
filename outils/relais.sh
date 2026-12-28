@@ -31,6 +31,7 @@ while :; do
   git fetch -q --depth 2 origin main && git reset -q --hard FETCH_HEAD
   if python3 outils/autonome.py --ordinateur-actif; then echo "L'ordinateur publie : fin du relais."; exit 0; fi
   if [ -n "$RELAIS_CLE" ] && python3 -u outils/autonome.py; then
+    python3 outils/complement.py
     publier
   else
     git checkout -q . ; python3 -u outils/secours.py && publier

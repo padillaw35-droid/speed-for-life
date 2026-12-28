@@ -267,11 +267,22 @@ return maplibregl$1;
   #fSortie[hidden]{display:none} body.sans-panneau #fSortie,body.mobile #fSortie{left:50%} body.mobile #fSortie{bottom:calc(10px + env(safe-area-inset-bottom))} body.mobile.sortieOuverte #boutonsMobile,body.mobile.sortieOuverte #ficheRapide{display:none!important}
   .sBoutons{display:flex;gap:7px;margin-top:9px} .sBoutons button{flex:1;margin:0;padding:10px 6px;font-weight:700;white-space:nowrap} .sBoutons button[data-a=suppr]{flex:0 0 46px}
   .sProfil{position:relative;margin:7px 0;background:rgba(11,51,80,.45);border-radius:10px;padding:6px} .sProfil svg{display:block;width:100%;height:58px} .sProfil span{position:absolute;left:9px;top:5px;font-size:11px;color:#cfe8f5;text-shadow:0 0 3px #000} .sProfil span:last-child{top:auto;bottom:5px}
+  /* ---- vidéos ---- */
+  #fenVideo{z-index:76} #fenVideo input[type=text]{width:100%;box-sizing:border-box;background:#0b3350;color:#fff;border:1px solid #2b8fc4;border-radius:10px;padding:10px;font:inherit;font-size:16px;margin:3px 0 8px} #fenVideo input[type=range]{height:30px;margin:0}
+  .astuceV{background:rgba(255,184,60,.12);border-left:3px solid #ffb83c;border-radius:8px;padding:8px 10px;font-size:13px;margin:9px 0} .vCase{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 0} .vCase input{width:20px;height:20px;accent-color:#3dff8a;flex:none}
+  #vBarre{height:10px;border-radius:5px;background:#12405c;overflow:hidden;margin:7px 0} #vBarre[hidden]{display:none} #vBarre i{display:block;height:100%;width:0;background:#3dff8a;transition:width .2s} #vOnglets{display:flex;gap:6px;margin:6px 0} #vOnglets button{flex:1;margin:0}
+  .video{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:5px 0;padding:6px;border-radius:11px;background:rgba(3,18,32,.55)} .video>span:last-child{min-width:0;flex:1} .video b,.video small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .video b{font-size:13.5px} .video small{color:#9cc3d8;font-size:12px}
+  .vImg{position:relative;flex:none;width:92px;height:56px;border-radius:8px;background:#0b3350 center/cover;display:grid;place-items:center;font-size:18px;color:#fff;text-shadow:0 0 6px #000} .vImg em{position:absolute;right:4px;bottom:3px;font:700 10.5px system-ui;background:rgba(0,0,0,.7);border-radius:4px;padding:1px 4px}
+  #lecteur{position:fixed;inset:0;z-index:80;background:rgba(0,4,9,.88);display:grid;place-items:center;padding:10px} #lecteur[hidden]{display:none} .lBoite{width:min(900px,100%);max-height:100%;overflow:auto;background:#041424;border:1.5px solid #ffb83c;border-radius:16px;padding:12px;box-sizing:border-box}
+  .lEcran{display:flex;min-height:200px;background:#000;border-radius:10px;overflow:hidden} .lEcran video{width:100%;max-height:66vh} .lEcran iframe{width:100%;aspect-ratio:16/9;border:0}
+  #aCorps .genre{display:flex;gap:8px;margin:2px 0 10px} #aCorps .genre button{flex:1;margin:0;padding:12px 6px;font-size:15px;font-weight:700;border-radius:12px}
   #rRepere{width:26px;height:26px;border-radius:50%;border:4px solid #ffb83c;box-shadow:0 0 0 3px rgba(0,0,0,.5),0 0 18px #ffb83c;pointer-events:none}
 </style></head><body>
 <div id="carte"></div>
 <div id="voileModes"></div><div id="fSortie" hidden></div>
 <div id="fenSortie" class="feuille" hidden><div class="feuille-tete"><b id="sTitre"></b><button id="sFermer" aria-label="Fermer">✕</button></div><div id="sCorps"></div></div>
+<div id="fenVideo" class="feuille" hidden><div class="feuille-tete"><b>🎬 POSTER UNE VIDÉO</b><button id="vFermer" aria-label="Fermer">✕</button></div><div id="vCorps"></div></div>
+<input type="file" id="vFichier" accept="video/*,.mp4,.mov,.m4v,.mkv,.webm,.insv,.360,.lrv,.avi,.mts,.m2ts,.ts,.3gp,.wmv" style="display:none"><div id="lecteur" role="dialog" aria-label="Vidéo" hidden></div>
 <div id="modes"><button id="ouvrirModes">🗺 Mode</button><div id="choixModes"></div></div>
 <div id="gps" title="Cliquer pour copier"></div>
 <div id="barreTemps" title="Jour et heure de la météo affichée">
@@ -285,14 +296,14 @@ return maplibregl$1;
   <button data-filtre="finesse" title="Zones atteignables en plané depuis chaque déco (zoome sur un massif)">🪂 Finesse</button>
   <button data-filtre="radar" title="Radar de pluie et de neige en temps réel">🌧 Radar</button></div>
 <button id="ouvrirRecherche" aria-haspopup="dialog" title="Chercher et choisir un spot (touche /)">🔍 Chercher un spot…</button>
-<button id="ajouterSpot" title="Ajouter un spot qui n'est pas sur la carte">➕ Ajouter un spot</button>
+<button id="ajouterSpot" title="Ajouter un spot ou une vidéo">➕ Ajouter</button>
 <div id="assistant" role="dialog" aria-label="Ajouter un spot" hidden><div class="tete"><b id="aTitre"></b><button id="aFermer" aria-label="Fermer">✕</button></div><div id="aPoints"></div><div id="aCorps"></div><div id="aPied"></div></div>
 <div id="recherche" role="dialog" aria-label="Chercher un spot" hidden>
   <div class="tete"><input id="rChamp" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Nom du spot, commune ou massif"><button id="rFermer" aria-label="Fermer la recherche">✕</button></div>
   <div id="rOnglets"></div><div id="rMassifs"></div><div id="rInfo" class="petit"></div><div id="rListe"></div></div>
 <div id="rose" title="Direction du vent : la flèche montre où va le vent, la lettre dit d'où il vient"><svg viewBox="0 0 100 100" aria-hidden="true">
   <circle cx="50" cy="50" r="47" fill="rgba(3,18,32,.9)" stroke="#2b8fc4" stroke-width="2"/><g id="roseTourne"></g></svg><b id="roseLettre">–</b><span id="roseTxt"></span></div>
-<div id="boutonsMobile"><button id="ouvrirOptions">⚙️ Options</button><button id="ouvrirCompte2">👤 Compte</button><button id="ajouterSpot2">➕ Spot</button></div>
+<div id="boutonsMobile"><button id="ouvrirOptions">⚙️ Options</button><button id="ouvrirCompte2">👤 Compte</button><button id="ajouterSpot2">➕ Ajouter</button></div>
 <div id="ficheRapide"><span></span><button id="voirFiche">Fiche ›</button></div>
 <div id="fenCompte" class="feuille" hidden>
   <div class="feuille-tete"><b>👤 MON COMPTE</b><button id="fermerCompte">✕</button></div>
@@ -328,6 +339,7 @@ return maplibregl$1;
     <div class="petit">Tracé du vol, montée à pied et parking, enregistrés et partagés par les pilotes.</div>
     <button id="sReprise" class="sGros oui" style="display:none">💾 Finir d'enregistrer ma sortie</button>
     <div id="sOnglets"></div><div id="sListe"></div><button id="sImport" style="width:100%;margin:6px 0 0">📂 Importer un tracé (GPX ou IGC)</button><input type="file" id="sFichier" accept=".gpx,.igc,.xml,application/gpx+xml" style="display:none"></div>
+  <div class="bloc" id="blocVideos"><h2>🎬 VIDÉOS DES ADHÉRENTS</h2><button id="vPoster" class="sGros">🎬 Poster mon run</button><div id="vOnglets"></div><div id="vListe"></div></div>
   <div class="bloc" id="blocCommunaute"><h2>👥 SPOTS DE LA COMMUNAUTÉ</h2>
     <button id="ajouterSpot3">➕ Ajouter un spot</button><div id="comTxt" class="petit" style="margin-top:5px">Tu connais un déco qui manque ? L'assistant te guide en 5 étapes.</div><div id="comListe"></div></div>
   <div class="bloc" id="blocBivouac"><h2>⛺ BIVOUACS DE LA COMMUNAUTÉ</h2>
@@ -3031,7 +3043,7 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
   document.getElementById('fermerOptions').onclick = () => options(false);
   window.panneauBaisser = () => { if (mobile()) options(false); };          // pour toucher la carte (voiture, bivouac)
   // rubriques repliables (état gardé sur l'appareil) ; la recherche passe en premier
-  const OUVERTES = ['EXPLORER', 'SPOTS', 'SORTIES', 'DEPUIS'], plis = (() => { try { return JSON.parse(localStorage.getItem('sfl_plis')) || {}; } catch (e) { return {}; } })();
+  const OUVERTES = ['EXPLORER', 'SPOTS', 'SORTIES', 'VIDÉOS', 'DEPUIS'], plis = (() => { try { return JSON.parse(localStorage.getItem('sfl_plis')) || {}; } catch (e) { return {}; } })();
   const explorer = document.getElementById('chercher').closest('.bloc'), rando = document.getElementById('blocRando');
   rando.before(explorer); explorer.after(fiche);
   document.querySelectorAll('#panneau .bloc > h2').forEach(h => { const b = h.parentElement, nom = h.textContent.replace(/[^\p{L} ]/gu, '').trim().split(' ').slice(0, 2).join(' ');
@@ -3191,7 +3203,7 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
 
   // --- les étapes
   const ETAPES = [
-    {titre: 'Ajouter un spot', html: () => `<p>Tu connais un déco qui manque ? <b>5 étapes, 2 minutes</b>, et toute la communauté en profite.</p>
+    {titre: 'Ajouter', html: () => `<div class="genre"><button class="actif">📍 Un spot</button><button data-a="video">🎬 Une vidéo</button></div><p>Tu connais un déco qui manque ? <b>5 étapes, 2 minutes</b>, et toute la communauté en profite.</p>
       <p>📍 <b>1.</b> Montre le décollage<br>🧭 <b>2.</b> Choisis son orientation<br>🎯 <b>3.</b> Montre l'atterrissage<br>✍️ <b>4.</b> Décris-le<br>🌍 <b>5.</b> Vérifie et partage</p>
       <div class="astuce">💡 L'altitude, la pente et l'orientation sont calculées toutes seules sur le relief. Tu n'as qu'à vérifier.</div>`, ok: () => true, suite: 'C\'est parti'},
     {titre: '1 · Où est le décollage ?', html: () => { const d = S.deco, v = d && voisin(d.lat, d.lon);
@@ -3246,7 +3258,7 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
     navigator.geolocation.getCurrentPosition(p => { const c = p.coords; viser(null); carte.easeTo({center: [c.longitude, c.latitude], zoom: 15}); poserDeco(c.latitude, c.longitude).then(() => { if (S.deco) { S.deco.precision = c.accuracy; afficher(); } }); },
       () => message('Position refusée ou introuvable. Touche plutôt la carte.'), {enableHighAccuracy: true, timeout: 20000, maximumAge: 0}); }
   corps.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.a === 'gps') gps(); else if (d.a === 'viser-deco') { viser('deco'); afficher(); } else if (d.a === 'viser-pose') { viser('pose'); afficher(); }
+    if (d.a === 'video') { fermer(); window.ouvrirVideo({}); } else if (d.a === 'gps') gps(); else if (d.a === 'viser-deco') { viser('deco'); afficher(); } else if (d.a === 'viser-pose') { viser('pose'); afficher(); }
     else if (d.a === 'sans-pose') { viser(null); S.pose = null; S.sansPose = true; if (reperes.pose) { reperes.pose.remove(); delete reperes.pose; } noter(); afficher(); }
     else if (d.a === 'prive') enregistrerPrive(); else if (d.o) { S.orientations = S.orientations.includes(d.o) ? S.orientations.filter(x => x !== d.o) : VENTS8.filter(x => x === d.o || S.orientations.includes(x)).slice(0, 4); noter(); afficher(); }
     else if (d.n) { S.niveau = d.n; noter(); afficher(); } else if (d.d) { S.dangers = S.dangers.includes(d.d) ? S.dangers.filter(x => x !== d.d) : [...S.dangers, d.d]; noter(); afficher(); } };
@@ -3410,7 +3422,7 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
     carte.fitBounds(L, {padding: mob ? {top: 150, bottom: 300, left: 40, right: 60} : {top: 130, bottom: 250, left: document.body.classList.contains('sans-panneau') ? 60 : 380, right: 130}, maxZoom: 15, duration: 1500, pitch: MODES[mode][1] ? 45 : 0});
     const mien = s.auteur === moi(); b.innerHTML = `<div class="feuille-tete"><b style="letter-spacing:0;font-size:16px">${echapper(s.titre)}</b><button data-a="fermer" aria-label="Fermer">✕</button></div><div class="petit">${mien ? (s.publique ? '🌍 Partagée par toi' : '🔒 Visible par toi seul') : '👤 ' + echapper(s.pseudo)} · ${new Date(s.jour + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}${s.spot ? ' · ' + echapper(s.spot) : ''}</div>
       ${lignes({...s, vol: s.vol.length ? s.vol : null, marche: s.marche.length ? s.marche : null})}${profil(s)}${s.commentaire ? `<div style="margin:6px 0">« ${echapper(s.commentaire)} »</div>` : ''}
-      <div class="sBoutons">${P ? '<button data-a="parking">🅿️ Y aller</button>' : ''}<button data-a="gpx">📥 GPX</button>${mien ? `<button data-a="visible">${s.publique ? '🔒 Rendre privée' : '🌍 Partager'}</button><button data-a="suppr">🗑</button>` : ''}</div>`; }
+      <div class="sBoutons">${P ? '<button data-a="parking">🅿️ Y aller</button>' : ''}<button data-a="gpx">📥 GPX</button>${mien ? `<button data-a="visible">${s.publique ? '🔒 Rendre privée' : '🌍 Partager'}</button><button data-a="suppr">🗑</button>` : ''}</div>${window.videosDe ? window.videosDe(s.id) : ''}${mien ? '<button data-poster="1" class="sGros oui">🎬 Ajouter la vidéo du run</button>' : ''}`; }
   function profil(s) { const m = s.marche.filter(x => x[2] != null), v = s.vol.filter(x => x[2] != null), n = m.length + v.length; if (n < 5) return ''; const t = [...m, ...v], h = t.map(x => x[2]), lo = Math.min(...h), hi = Math.max(...h, lo + 50), d = [0]; for (let i = 1; i < t.length; i++) d.push(d[i - 1] + distance([t[i - 1][1], t[i - 1][0]], [t[i][1], t[i][0]]));
     const X = i => (d[i] / (d[d.length - 1] || 1) * 300).toFixed(1), Y = i => (52 - (h[i] - lo) / (hi - lo) * 46).toFixed(1), tr = (a, b, c) => b - a > 1 ? `<polyline fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${Array.from({length: b - a}, (_, k) => X(a + k) + ',' + Y(a + k)).join(' ')}"/>` : '';
     return `<div class="sProfil"><svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-label="Profil d'altitude">${tr(0, m.length, '#1fd67a')}${tr(m.length, n, '#c77dff')}</svg><span>${metres(Math.round(hi))}</span><span>${metres(Math.round(lo))}</span></div>`; }
@@ -3424,6 +3436,7 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
   $('sOnglets').onclick = e => { const b = e.target.closest('button'); if (b) { onglet = b.dataset.o; dessiner(); } };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.sortie'); if (b) ouvrir(b.dataset.id); }); $('sFermer').onclick = () => { feuille.hidden = true; majReprise(); };
 
+  window.ouvrirSortie = ouvrir; window.sortieVue = () => ouverte;
   // --- tracé venu d'un vario, d'une montre ou d'une autre appli
   function lireGPX(t) { const x = new DOMParser().parseFromString(t, 'text/xml'); return [...x.getElementsByTagNameNS('*', 'trkpt')].map(p => { const e = p.getElementsByTagNameNS('*', 'ele')[0], h = p.getElementsByTagNameNS('*', 'time')[0], q = h ? Date.parse(h.textContent) : NaN; return [+p.getAttribute('lat'), +p.getAttribute('lon'), e ? +e.textContent : null, Number.isFinite(q) ? q : null]; }); }
   function lireIGC(t) { const j = t.match(/^HFDTE(?:DATE:)?(\d\d)(\d\d)(\d\d)/m), base = j ? Date.UTC(2000 + +j[3], +j[2] - 1, +j[1]) : null; let avant = -1, plus = 0;
@@ -3441,6 +3454,201 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
     carte.addLayer({id: 'sortie', type: 'line', source: 'sortie', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': 4.5}});
     dessiner(); majReprise(); relire(); setInterval(relire, 180000); };
   if (carte.getSource('catalogue')) debut(); else carte.once('style.load', () => setTimeout(debut));
+})();
+// ---- 🎬 vidéos des adhérents : compressées sur l'appareil avant l'envoi, ou simple lien (YouTube, Vimeo, Instagram…)
+(() => {
+  const $ = id => document.getElementById(id), C = window.communaute, U = DIRECT_VOL && DIRECT_VOL.url, F = $('fenVideo'), corps = $('vCorps');
+  const LIEN = /^https:\/\/((www\.|m\.)?youtube\.com\/(watch\?v=|shorts\/|live\/)|youtu\.be\/|(www\.|player\.)?vimeo\.com\/|(www\.)?instagram\.com\/(p|reel|tv)\/|(www\.)?facebook\.com\/|fb\.watch\/|(www\.)?insta360\.com\/|gopro\.com\/)[A-Za-z0-9_.\/?=&%:-]+$/;
+  const MAX = 30e6, CIBLE = 22e6, DUREE_MAX = 420;
+  const Mo = o => o >= 1e9 ? (o / 1e9).toFixed(1).replace('.', ',') + ' Go' : (o / 1e6).toFixed(o < 1e7 ? 1 : 0).replace('.', ',') + ' Mo', mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const moi = () => window.randoMonId && window.randoMonId();
+  let V = null, liste = [], onglet = 'toutes', conversion = null, requete = null, verrou = null, biblio = null;
+  const charger = () => biblio ??= import('./lib/mediabunny.min.mjs').catch(() => { biblio = null; throw new Error('le module vidéo ne se charge pas, vérifie ta connexion'); });
+
+  function ouvrir(contexte = {}) {
+    if (window.panneauBaisser) window.panneauBaisser();
+    const p = decoActif === null ? null : POINTS[decoActif];
+    V = {titre: '', spot: p ? p.nom : '', lat: p ? p.lat : null, lon: p ? p.lon : null, sortie: null, muet: true, publique: true, ...contexte};
+    F.hidden = false; afficher();
+  }
+  function afficher() {
+    if (V.fichier || V.lien) { corps.innerHTML = formulaire(); brancher(); return; }
+    corps.innerHTML = `<button id="vChoisir" class="sGros oui">🎬 Choisir une vidéo</button>
+      <div class="petit" style="margin:4px 0 10px">GoPro, Insta360, DJI, téléphone, appareil photo, Xbox… Elle est compressée sur ton appareil avant l'envoi : même un gros fichier passe.</div>
+      <label class="petit">Ou colle un lien (YouTube, Vimeo, Instagram, Facebook)</label><input type="text" id="vLien" inputmode="url" placeholder="https://youtu.be/…"><button id="vLienOk" class="sGros">Utiliser ce lien</button>
+      <div class="astuceV">💡 <b>Plus rapide :</b> avec une GoPro, prends le petit fichier <b>.LRV</b> de la carte. Avec une vidéo 360° (.insv ou .360), exporte d'abord ton cadrage depuis l'appli Insta360 ou GoPro.</div><div id="vMsg"></div>`;
+    $('vChoisir').onclick = () => $('vFichier').click();
+    $('vLienOk').onclick = () => { const l = $('vLien').value.trim(); if (!LIEN.test(l) || l.length > 200) return dire('Ce lien n\'est pas reconnu. Copie-le depuis YouTube, Vimeo, Instagram ou Facebook.'); V.lien = l; afficher(); };
+  }
+  const dire = (t, c = 'non') => { const m = $('vMsg'); if (m) m.innerHTML = t ? `<div class="${c}" style="margin:7px 0">${echapper(t)}</div>` : ''; };
+
+  // --- lecture du fichier : durée, taille, et est-ce que cet appareil sait l'ouvrir ?
+  $('vFichier').onchange = async e => {
+    const f = e.target.files[0], v = V; e.target.value = ''; if (!f || !v) return;
+    dire('⏳ Lecture de la vidéo…', '');
+    try {
+      const M = await charger(), entree = new M.Input({source: new M.BlobSource(f), formats: M.ALL_FORMATS}); let piste;
+      try { piste = await entree.getPrimaryVideoTrack(); } catch (x) { throw new Error('ce format n\'est pas lisible par le navigateur'); }
+      if (!piste) throw new Error('il n\'y a pas d\'image dans ce fichier');
+      const duree = await entree.computeDuration(), l = await piste.getDisplayWidth(), h = await piste.getDisplayHeight();
+      if (!await piste.canDecode()) throw new Error('cet appareil ne sait pas décoder cette vidéo (souvent du HEVC, aussi appelé H.265)');
+      if (V !== v) return;
+      Object.assign(V, {fichier: f, entree, piste, duree, l, h, debut: 0, fin: Math.min(duree, DUREE_MAX), p360: /\.(insv|360)$/i.test(f.name)});
+      V.vignette = await vignette(M, piste, V.fin / 3).catch(() => null);
+      if (V === v) afficher();
+    } catch (x) { if (V !== v) return; afficher(); dire(`Impossible : ${x.message}. Exporte-la en MP4 (H.264) depuis l'appli de ta caméra, essaie sur un autre appareil, ou colle un lien YouTube.`); }
+  };
+  async function vignette(M, piste, t) {
+    const k = 360 / Math.max(V.l, V.h), s = new M.CanvasSink(piste, {width: Math.max(2, Math.round(V.l * k)), height: Math.max(2, Math.round(V.h * k)), fit: 'fill'}), w = await s.getCanvas(t);
+    if (!w) return null;
+    const cv = document.createElement('canvas'); cv.width = w.canvas.width; cv.height = w.canvas.height; cv.getContext('2d').drawImage(w.canvas, 0, 0);
+    for (const q of [.65, .45, .3]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < 44000) return d; }
+    return null;
+  }
+  // compression la plus forte qui reste agréable : 720p au plus, et moins de débit quand la vidéo est longue
+  function reglage() {
+    const d = Math.max(1, V.fin - V.debut), son = V.muet ? 0 : 48000, debit = Math.round(Math.max(340000, Math.min(1100000, CIBLE * 8 / d - son)));
+    const court = Math.min(V.l, V.h), cote = Math.min(court, debit > 850000 ? 720 : debit > 500000 ? 540 : 480), k = cote / court, pair = x => Math.max(2, Math.round(x * k / 2) * 2);
+    return {d, debit, son, w: pair(V.l), h: pair(V.h), cote, taille: (debit + son) * d / 8};
+  }
+  const LIBELLE = () => { const r = reglage(); return `${mmss(r.d)} · ${r.cote}p · ${Mo(V.fichier.size)} → <b class="ok">environ ${Mo(Math.min(r.taille, V.fichier.size))}</b>`; };
+  function formulaire() {
+    return `${V.fichier ? `${V.vignette ? `<img src="${V.vignette}" alt="" style="display:block;max-width:100%;max-height:170px;margin:0 auto 8px;border-radius:10px">` : ''}<div class="sL" id="vTaille">${LIBELLE()}</div>
+      ${V.p360 ? '<div class="astuceV">⚠ Vidéo 360° brute : l\'image sera déformée. Exporte plutôt ton cadrage depuis l\'appli de la caméra.</div>' : ''}
+      <label class="petit">Garder de <b id="vD">${mmss(V.debut)}</b> à <b id="vF">${mmss(V.fin)}</b>${V.duree > DUREE_MAX ? ' (7 minutes au plus)' : ''}</label>
+      <input type="range" id="vDebut" min="0" max="${V.duree.toFixed(1)}" step="0.5" value="${V.debut}" aria-label="Début"><input type="range" id="vFin" min="0" max="${V.duree.toFixed(1)}" step="0.5" value="${V.fin}" aria-label="Fin">
+      <label class="vCase"><input type="checkbox" id="vMuet" ${V.muet ? 'checked' : ''}> 🔇 Couper le son (bruit du vent)</label>` : `<div class="sL">🔗 ${echapper(V.lien)}</div>`}
+      <label class="petit">Titre</label><input type="text" id="vTitre" maxlength="60" placeholder="Ex. Run du matin à Accous" value="${echapper(V.titre)}">
+      <label class="petit">Spot</label><input type="text" id="vSpot" list="vSpots" maxlength="80" placeholder="Commence à taper…" value="${echapper(V.spot)}"><datalist id="vSpots">${[...POINTS, ...CAT].filter(p => !p.cache).map(p => `<option value="${echapper(p.nom)}">`).join('')}</datalist>
+      ${C && C.pseudo().length < 2 ? '<label class="petit">Ton pseudo</label><input type="text" id="vPseudo" maxlength="24">' : ''}
+      <label class="vCase"><input type="checkbox" id="vPublique" ${V.publique ? 'checked' : ''}> 🌍 Visible par tous</label>
+      <div class="petit" style="margin:4px 0">Poste tes propres images, avec l'accord des personnes filmées. Une vidéo signalée 3 fois est masquée.</div>
+      <div id="vMsg"></div><div id="vBarre" hidden><i></i></div><div class="rangee"><button id="vAnnuler" class="sGros">Annuler</button><button id="vEnvoyer" class="sGros oui">🎬 Poster</button></div>`;
+  }
+  function brancher() {
+    const mini = Math.min(1, V.duree || 1), maj = () => { $('vTaille').innerHTML = LIBELLE(); $('vD').textContent = mmss(V.debut); $('vF').textContent = mmss(V.fin); $('vDebut').value = V.debut; $('vFin').value = V.fin; };
+    if (V.fichier) {
+      $('vDebut').oninput = e => { V.debut = Math.max(0, Math.min(+e.target.value, V.duree - mini)); V.fin = Math.min(V.duree, Math.max(V.fin, V.debut + mini), V.debut + DUREE_MAX); maj(); };
+      $('vFin').oninput = e => { V.fin = Math.min(V.duree, Math.max(+e.target.value, mini)); V.debut = Math.max(0, Math.min(V.debut, V.fin - mini), V.fin - DUREE_MAX); maj(); };
+      $('vMuet').onchange = e => { V.muet = e.target.checked; maj(); };
+    }
+    $('vTitre').oninput = e => { V.titre = e.target.value; }; $('vSpot').oninput = e => { V.spot = e.target.value; }; $('vPublique').onchange = e => { V.publique = e.target.checked; };
+    $('vAnnuler').onclick = () => fermer(); $('vEnvoyer').onclick = poster;
+  }
+  function avance(t, p) { const b = $('vBarre'); if (!b) return; b.hidden = false; b.firstElementChild.style.width = Math.round(p * 100) + '%'; dire(`${t} ${Math.round(p * 100)} %`, ''); }
+
+  async function compresser() {
+    const M = await charger(), r = reglage(), entier = V.debut < .3 && V.fin > V.duree - .3, options = {width: r.w, height: r.h, bitrate: r.debit};
+    const h264 = await M.canEncodeVideo('avc', options), vp9 = h264 ? false : await M.canEncodeVideo('vp9', options);
+    if (!h264 && !vp9) throw new Error('ce navigateur ne sait pas compresser. Mets-le à jour, ou utilise Chrome, Edge ou Safari récent');
+    let son = {discard: true};
+    if (!V.muet) { const aac = h264 && await M.canEncodeAudio('aac', {numberOfChannels: 1, sampleRate: 48000, bitrate: 48000}); son = {codec: aac ? 'aac' : 'opus', numberOfChannels: 1, sampleRate: 48000, bitrate: 48000, forceTranscode: true}; }
+    const cible = new M.BufferTarget(), sortie = new M.Output({format: h264 ? new M.Mp4OutputFormat({fastStart: 'in-memory'}) : new M.WebMOutputFormat(), target: cible});
+    conversion = await M.Conversion.init({input: V.entree, output: sortie, tracks: 'primary', video: {width: r.w, height: r.h, fit: 'fill', frameRate: 30, codec: h264 ? 'avc' : 'vp9', bitrate: r.debit, keyFrameInterval: 4, forceTranscode: true}, audio: son, ...(entier ? {} : {trim: {start: V.debut, end: V.fin}})});
+    if (!conversion.isValid) throw new Error('cette vidéo ne peut pas être convertie sur cet appareil');
+    conversion.onProgress = p => avance('🗜 Compression', p); await conversion.execute(); conversion = null;
+    const blob = new Blob([cible.buffer], {type: h264 ? 'video/mp4' : 'video/webm'});
+    if (blob.size > MAX) throw new Error(`encore trop lourde (${Mo(blob.size)}) : raccourcis-la un peu`);
+    return blob;
+  }
+  const envoyer = (blob, chemin, jeton) => new Promise((ok, ko) => {
+    const x = requete = new XMLHttpRequest(); x.open('POST', `${U}/storage/v1/object/videos/${chemin}`);
+    x.setRequestHeader('apikey', DIRECT_VOL.cle); x.setRequestHeader('Authorization', 'Bearer ' + jeton); x.setRequestHeader('Content-Type', blob.type); x.setRequestHeader('Cache-Control', 'max-age=31536000');
+    x.upload.onprogress = e => { if (e.lengthComputable) avance('📤 Envoi', e.loaded / e.total); };
+    x.onload = () => x.status < 300 ? ok() : ko(new Error(/row-level security|Unauthorized/i.test(x.responseText) ? 'plus de place : 5 vidéos envoyées au plus par adhérent, ou espace commun plein. Supprime une ancienne vidéo, ou colle un lien YouTube' : x.responseText.slice(0, 140)));
+    x.onerror = () => ko(new Error('connexion coupée')); x.onabort = () => ko(new Error('envoi annulé')); x.send(blob);
+  });
+  async function poster() {
+    const ch = $('vPseudo'); if (ch) { $('pseudoRando').value = ch.value; $('pseudoRando').dispatchEvent(new Event('change')); $('pseudoRando').dispatchEvent(new Event('input')); }
+    if (!C || !U) return dire('Envoi indisponible ici.');
+    const titre = V.titre.replace(/[<>`\s]+/g, ' ').trim(); if (titre.length < 2) return dire('Donne un titre à ta vidéo.'); if (C.pseudo().length < 2) return dire('Choisis un pseudo de 2 caractères minimum.');
+    const E = $('vEnvoyer'), v = V, champs = [...corps.querySelectorAll('input')]; E.disabled = true; champs.forEach(i => { i.disabled = true; });
+    let chemin = null, blob = null;
+    try {
+      try { if (navigator.wakeLock) verrou = await navigator.wakeLock.request('screen'); } catch (e) {}
+      let s = await C.session();
+      if (v.fichier) {
+        avance('🗜 Compression', 0); blob = await compresser(); if (V !== v) return;
+        s = await C.session(); const nom = `${s.id}/${crypto.randomUUID()}.${blob.type === 'video/webm' ? 'webm' : 'mp4'}`; await envoyer(blob, nom, s.jeton); chemin = nom; if (V !== v) { oterFichier(chemin, s); return; }
+      }
+      dire('⏳ Enregistrement…', '');
+      const spot = v.spot.trim(), p = [...POINTS, ...CAT].find(p => p.nom === spot), pos = p || (v.sortie && v.lat != null ? v : null);
+      const r = await fetch(U + '/rest/v1/videos?select=id', {method: 'POST', headers: {...C.entetes(s), Prefer: 'return=representation'}, body: JSON.stringify({auteur: s.id, pseudo: C.pseudo(), titre: titre.slice(0, 60), spot: spot.slice(0, 80), lat: pos ? pos.lat : null, lon: pos ? pos.lon : null, sortie: v.sortie, publique: v.publique,
+        ...(chemin ? {chemin, duree: Math.round(v.fin - v.debut), taille: blob.size, vignette: v.vignette} : {lien: v.lien})})});
+      if (!r.ok) { let m = await r.text(); try { m = JSON.parse(m).message || m; } catch (e) {} if (chemin) await oterFichier(chemin, s); throw new Error(m.slice(0, 140)); }
+      const id = (await r.json())[0].id; fermer(true); onglet = 'miennes'; await relire(); voir(id);
+    } catch (e) {
+      conversion = null; if (V === v) { champs.forEach(i => { i.disabled = false; }); E.disabled = false; $('vBarre').hidden = true; dire('Pas encore postée : ' + e.message + '.'); }
+    } finally { requete = null; if (verrou) { verrou.release().catch(() => {}); verrou = null; } }
+  }
+  const oterFichier = (chemin, s) => fetch(`${U}/storage/v1/object/videos/${chemin}`, {method: 'DELETE', headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + s.jeton}});
+  function fermer(fini) {
+    if (!fini && (conversion || requete) && !confirm('Arrêter l\'envoi de cette vidéo ?')) return;
+    V = null; if (conversion) conversion.cancel().catch(() => {}); if (requete && !fini) requete.abort(); conversion = requete = null; F.hidden = true; corps.innerHTML = '';
+  }
+
+  // --- la rubrique et le lecteur
+  const visible = v => v.publique && !v.masquee, idYT = v => ((v.lien || '').match(/(?:v=|shorts\/|live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/) || [])[1];
+  async function relire() {
+    if (!U || document.hidden) return;
+    try {
+      let j = DIRECT_VOL.cle; try { if (localStorage.getItem('sfl_session') && C) j = (await C.session()).jeton; } catch (e) {}
+      const r = await fetch(U + '/rest/v1/videos?select=id,auteur,pseudo,titre,spot,lat,lon,sortie,chemin,lien,duree,taille,vignette,publique,masquee,cree&order=cree.desc&limit=100', {headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + j}});
+      if (!r.ok) return; liste = await r.json(); dessiner(); if (decoActif !== null) ecrireFiche();
+    } catch (e) { console.warn('vidéos :', e); }
+  }
+  const image = v => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v.vignette || '') ? v.vignette : idYT(v) ? `https://i.ytimg.com/vi/${idYT(v)}/mqdefault.jpg` : '';
+  const carteV = v => `<button class="video" data-id="${echapper(v.id)}"><span class="vImg"${image(v) ? ` style="background-image:url('${image(v)}')"` : ''}>▶${v.duree ? `<em>${mmss(v.duree)}</em>` : ''}</span><span><b>${echapper(v.titre)}</b><small>${v.auteur === moi() ? (v.masquee ? '⚠ masquée' : v.publique ? '🌍 toi' : '🔒 toi') : '👤 ' + echapper(v.pseudo)}${v.spot ? ' · ' + echapper(v.spot) : ''}</small></span></button>`;
+  function dessiner() {
+    const m = moi(), l = onglet === 'miennes' ? liste.filter(v => v.auteur === m) : liste.filter(visible), envoyees = liste.filter(v => v.auteur === m && v.chemin);
+    $('vOnglets').innerHTML = [['toutes', '🌍 Toutes'], ['miennes', '👤 Les miennes']].map(([k, n]) => `<button data-o="${k}" class="${onglet === k ? 'actif' : ''}">${n}</button>`).join('');
+    $('vListe').innerHTML = (l.slice(0, 40).map(carteV).join('') || `<div class="petit" style="padding:6px 0">${onglet === 'miennes' ? 'Tu n\'as pas encore posté de vidéo.' : 'Pas encore de vidéo. Poste la première !'}</div>`)
+      + (onglet === 'miennes' && envoyees.length ? `<div class="petit">${envoyees.length} / 5 vidéos envoyées · ${Mo(envoyees.reduce((a, v) => a + (v.taille || 0), 0))}</div>` : '');
+  }
+  async function voir(id) {
+    const v = liste.find(x => x.id === id); if (!v) return; if (window.panneauBaisser) window.panneauBaisser();
+    const L = $('lecteur'), mien = v.auteur === moi(), y = idYT(v), m = (v.lien || '').match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    L.innerHTML = `<div class="lBoite"><div class="feuille-tete"><b style="letter-spacing:0">${echapper(v.titre)}</b><button data-a="fermer" aria-label="Fermer">✕</button></div>
+      <div class="lEcran">${y || m ? `<iframe src="${y ? 'https://www.youtube-nocookie.com/embed/' + y + '?rel=0' : 'https://player.vimeo.com/video/' + m[1]}" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen title="${echapper(v.titre)}"></iframe>` : v.lien ? '<button data-a="lien" class="sGros oui" style="width:auto;flex:none;margin:auto;padding:14px 22px">▶ Voir la vidéo ↗</button>' : '<span class="petit" style="margin:auto">⏳ Chargement…</span>'}</div>
+      <div class="petit" style="margin:7px 0">👤 ${echapper(v.pseudo)}${v.spot ? ' · 📍 ' + echapper(v.spot) : ''} · ${new Date(v.cree).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})}</div>
+      <div class="sBoutons">${v.lat != null ? '<button data-a="carte">📍 Sur la carte</button>' : ''}${v.sortie ? '<button data-a="sortie">🪂 Le tracé</button>' : ''}${mien ? `<button data-a="visible">${v.publique ? '🔒 Rendre privée' : '🌍 Partager'}</button><button data-a="suppr">🗑</button>` : '<button data-a="signaler">⚠ Signaler</button>'}</div></div>`;
+    L.dataset.id = id; L.hidden = false; if (!v.chemin) return;
+    const ecran = L.querySelector('.lEcran');
+    try {
+      const j = mien && C ? (await C.session()).jeton : DIRECT_VOL.cle, r = await fetch(`${U}/storage/v1/object/sign/videos/${v.chemin}`, {method: 'POST', headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + j, 'Content-Type': 'application/json'}, body: '{"expiresIn":7200}'});
+      if (!r.ok) throw 0; const d = await r.json(); if (!ecran.isConnected) return;
+      const x = document.createElement('video'); x.controls = x.playsInline = true; x.preload = 'metadata'; if (image(v)) x.poster = image(v); x.src = U + '/storage/v1' + (d.signedURL || d.signedUrl); ecran.replaceChildren(x); x.play().catch(() => {});
+    } catch (e) { ecran.innerHTML = '<span class="non" style="margin:auto">Vidéo indisponible pour le moment.</span>'; }
+  }
+  const fermerLecteur = () => { $('lecteur').hidden = true; $('lecteur').innerHTML = ''; };
+  $('lecteur').onclick = async e => {
+    if (e.target === $('lecteur')) return fermerLecteur();
+    const a = e.target.closest('button')?.dataset.a, v = liste.find(x => x.id === $('lecteur').dataset.id); if (!a) return; if (a === 'fermer' || !v) return fermerLecteur();
+    if (a === 'lien') return window.open(v.lien, '_blank', 'noopener,noreferrer');
+    if (a === 'carte') { fermerLecteur(); return carte.flyTo({center: [v.lon, v.lat], zoom: 13.5}); }
+    if (a === 'sortie') { fermerLecteur(); return window.ouvrirSortie && window.ouvrirSortie(v.sortie); }
+    if (a === 'suppr' && !confirm('Supprimer définitivement cette vidéo ?')) return;
+    if (a === 'signaler' && !confirm('Signaler cette vidéo (choquante, illégale, volée ou dangereuse) ?')) return;
+    try {
+      const s = await C.session(), h = C.entetes(s), u = U + '/rest/v1/'; let r;
+      if (a === 'suppr') { if (v.chemin) { const o = await oterFichier(v.chemin, s); if (!o.ok && !/not.?found/i.test(await o.text())) throw 0; } r = await fetch(`${u}videos?id=eq.${encodeURIComponent(v.id)}`, {method: 'DELETE', headers: h}); }
+      else if (a === 'visible') r = await fetch(`${u}videos?id=eq.${encodeURIComponent(v.id)}`, {method: 'PATCH', headers: h, body: JSON.stringify({publique: !v.publique})});
+      else { r = await fetch(u + 'videos_signalements', {method: 'POST', headers: {...h, Prefer: 'return=minimal'}, body: JSON.stringify({video: v.id, membre: s.id})}); if (r.ok || r.status === 409) { alert('Merci, c\'est signalé.'); return fermerLecteur(); } }
+      if (!r.ok) throw 0; await relire(); a === 'suppr' ? fermerLecteur() : voir(v.id);
+    } catch (x) { alert('Pas enregistré, réessaie plus tard.'); }
+  };
+  $('vOnglets').onclick = e => { const b = e.target.closest('button'); if (b) { onglet = b.dataset.o; dessiner(); } };
+  $('vPoster').onclick = () => ouvrir(); $('vFermer').onclick = () => fermer();
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return; const v = e.target.closest('button.video'); if (v) return void voir(v.dataset.id);
+    if (e.target.closest('[data-poster]')) { const s = window.sortieVue && window.sortieVue(); ouvrir(s ? {sortie: s.id, titre: s.titre, spot: s.spot || '', lat: s.lat, lon: s.lon} : {}); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lecteur').hidden) fermerLecteur(); });
+  window.ouvrirVideo = ouvrir; window.videosDe = id => liste.filter(v => v.sortie === id && (visible(v) || v.auteur === moi())).map(carteV).join('');
+  const ficheAvant = ficheHTML;
+  ficheHTML = p => { const l = liste.filter(v => v.lat != null && (visible(v) || v.auteur === moi()) && distance([v.lon, v.lat], [p.lon, p.lat]) < 600).slice(0, 4);
+    return ficheAvant(p) + (l.length ? `<div style="margin-top:8px"><b style="color:#ffc65c">🎬 Vidéos d'ici</b>${l.map(carteV).join('')}</div>` : ''); };
+  dessiner(); setTimeout(relire, 2500); setInterval(relire, 240000);
 })();
 </script>
 <script>
