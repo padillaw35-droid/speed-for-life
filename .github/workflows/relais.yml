@@ -1,10 +1,13 @@
-name: Mise à jour automatique (relais quand l'ordinateur est éteint)
+name: Site autonome (relais quand l'ordinateur est éteint)
 on:
   schedule:
-    - cron: "11,31,51 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
-  push:
-    paths: ["outils/secours.py", ".github/workflows/relais.yml"]
+    inputs:
+      essai:
+        description: "Essai : tout calculer sans rien publier"
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -13,24 +16,62 @@ concurrency:
 jobs:
   relais:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Paris
+      PYTHONUTF8: "1"
+      MESSAGE: "Relais automatique : site complet"
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Neige et thermiques
-        run: python3 outils/secours.py ${{ github.event_name != 'schedule' && '--forcer' || '' }}
-      - name: Publier
+        with:
+          fetch-depth: 2
+      - name: L'ordinateur publie-t-il ?
+        id: pc
+        run: |
+          if [ "${{ inputs.essai }}" != "true" ] && python3 outils/autonome.py --ordinateur-actif; then
+            echo "Oui : rien à faire."; echo "actif=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Bulletins météo déjà lus
+        if: steps.pc.outputs.actif != 'oui'
+        uses: actions/cache@v4
+        with:
+          path: /tmp/relais-cache
+          key: meteo-${{ github.run_id }}
+          restore-keys: meteo-
+      - name: Mise à jour complète (programme chiffré)
+        id: complet
+        if: steps.pc.outputs.actif != 'oui'
+        continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
+          RELAIS_CLE: ${{ secrets.RELAIS_CLE }}
+        run: python3 -u outils/autonome.py ${{ inputs.essai && '--essai' || '' }}
+      - name: Secours sans la clé (neige et thermiques)
+        if: steps.pc.outputs.actif != 'oui' && steps.complet.outcome != 'success' && !inputs.essai
+        run: git checkout -q . && python3 -u outils/secours.py
+      - name: Résultat de l'essai
+        if: inputs.essai
+        run: |
+          git status --short
+          [ "${{ steps.complet.outcome }}" = "success" ]
+      - name: Publier
+        if: steps.pc.outputs.actif != 'oui' && !inputs.essai
         run: |
           [ -n "$(git status --porcelain)" ] || { echo "Rien de nouveau."; exit 0; }
-          mkdir /tmp/neuf && cp ciel.json thermiques.json relais.json /tmp/neuf/
+          fichiers=$(ls carte.html direct.json vents.json ciel.json thermiques.json relais.json 2>/dev/null)
+          mkdir /tmp/neuf && cp $fichiers /tmp/neuf/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for essai in 1 2 3; do
-            git fetch -q --depth 1 origin main && git reset -q --hard FETCH_HEAD
-            cp /tmp/neuf/*.json .
-            git add ciel.json thermiques.json relais.json
-            git commit -qm "Relais automatique : neige et thermiques" && git push -q origin HEAD:main && break
+            git fetch -q --depth 2 origin main && git reset -q --hard FETCH_HEAD
+            base=$(git rev-parse HEAD)
+            if python3 outils/autonome.py --ordinateur-actif; then echo "L'ordinateur a repris la main."; exit 0; fi
+            cp /tmp/neuf/* .
+            git add $fichiers
+            amende=""; [ "$(git log -1 --format=%s)" = "$MESSAGE" ] && amende="--amend"
+            if git commit -q $amende -m "$MESSAGE" && git push -q --force-with-lease=main:$base origin HEAD:main; then
+              gh api -X POST "repos/${{ github.repository }}/pages/builds"; exit 0
+            fi
             sleep 5
           done
-          gh api -X POST "repos/${{ github.repository }}/pages/builds"
+          exit 1

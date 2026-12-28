@@ -332,7 +332,7 @@ async function direct() {
     // l'âge vient du fichier lui-même : au-delà de 30 min, plus rien n'est présenté comme « en ce moment »
     const m = new Date(String(d.maj || '').replace(/(\d{2})(\d{2})$/, '$1:$2')), min = Math.max(0, Math.round((Date.now() - m) / 60000));
     const quand = min < 1 ? "à l'instant" : min < 60 ? `il y a ${min} min` : min < 2880 ? `il y a ${Math.floor(min / 60)} h` : `il y a ${Math.floor(min / 1440)} jours`;
-    if (isNaN(min) || min > 30) {
+    if (isNaN(min) || min > (d.relais ? 60 : 30)) {
       ['nbBalises', 'nbBalises2', 'meilleur'].forEach((id) => ecrire(id, '—'));
       document.getElementById('meilleur').title = ''; document.querySelector('#meilleur + span').textContent = 'meilleur déco : données périmées';
       ecrire('majDirect', isNaN(min) ? '—' : quand);
