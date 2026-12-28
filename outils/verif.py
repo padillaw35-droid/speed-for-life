@@ -61,10 +61,11 @@ try:
     if s == 201:
         verifier("sortie invisible pour les autres", appel("GET", "/rest/v1/sorties?select=id&id=eq." + r[0]["id"], jb)[1] == [])
 finally:
-    appel("DELETE", f"/storage/v1/object/videos/{chemin}", ja)
+    s, r = appel("DELETE", f"/storage/v1/object/videos/{chemin}", ja, type_="application/octet-stream"); verifier("effacement du fichier", s == 200, (s, r))
     for t in ("videos", "sorties"):
         appel("DELETE", f"/rest/v1/{t}?auteur=eq.{a}", ja)
     reste = [appel("GET", f"/rest/v1/{t}?select=id&auteur=eq.{a}", ja)[1] for t in ("videos", "sorties")]
-    verifier("nettoyage", reste == [[], []] and signe(ja)[0] >= 400, reste)
+    l = appel("POST", "/storage/v1/object/list/videos", ja, {"prefix": a, "limit": 10})
+    verifier("nettoyage", reste == [[], []] and l == (200, []), (reste, l, signe(ja)))
 print("Tout est bon." if not echecs else f"{echecs} échec(s)")
 sys.exit(bool(echecs))
