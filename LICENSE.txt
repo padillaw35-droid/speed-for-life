@@ -1,5 +1,5 @@
-Speed for Life — Speed Flying Béarn
-Copyright (c) 2026 Speed for Life. Tous droits réservés.
+speed4life (Speed for Life) — Speed Flying Béarn
+Copyright (c) 2026 speed4life. Tous droits réservés.
 
 Le code, la mise en page, les textes, les images et les calculs de ce site (score des décos, thermiques,
 zones de finesse, carte en direct) sont protégés par le droit d'auteur. Toute copie, reproduction,
@@ -7,3 +7,6 @@ modification ou republication, totale ou partielle, est interdite sans autorisat
 
 Les données de tiers gardent leur propre licence : © contributeurs OpenStreetMap (ODbL), IGN Géoplateforme,
 AWS Terrain Tiles, Open-Meteo, Pioupiou, FFVL, homologations DHV et Air Turquoise.
+
+Les fichiers du dossier monde/ sont tirés d'OpenStreetMap (ODbL) et de ParaglidingEarth (CC BY-SA 3.0) : ils restent
+réutilisables aux conditions de ces licences, en citant ces sources.

@@ -1,6 +1,10 @@
 /* Speed for Life : spots du monde, balises mondiales, accès et parkings, marche et vol, finesse par voile.
    Se greffe sur carte.html (outils/complement.py). Données : OpenStreetMap (ODbL), ParaglidingEarth (CC BY-SA 3.0), Open-Meteo,
    NOAA et services météo nationaux. */
+// le site ne s'affiche que chez lui : pas de copie telle quelle, pas d'incrustation dans un autre site
+(() => { let cadre = false; try { cadre = top !== self && top.location.host !== location.host; } catch (e) { cadre = true; }
+  if (['padillaw35-droid.github.io', 'localhost', '127.0.0.1', ''].includes(location.hostname) && !cadre) return;
+  document.body.innerHTML = '<p style="padding:40px;text-align:center;font-size:20px;color:#fff">Copie non autorisée. Le vrai site : <a target="_top" style="color:#ffb43a" href="https://padillaw35-droid.github.io/speed-for-life/">speed4life</a></p>'; throw new Error('copie non autorisée'); })();
 (() => {
   const $ = id => document.getElementById(id), RAD = Math.PI / 180, DIRS8M = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   const deg = o => DIRS8M.indexOf(o) * 45, borne = (x, a, b) => Math.max(a, Math.min(b, x)), kmTxt = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
@@ -156,7 +160,8 @@
   const choisirCatalogueAvant = choisirCatalogue;
   choisirCatalogue = async i => { const s = CAT[i]; if (s && s.monde && !s.complet) { fiche.textContent = 'Chargement de ' + s.nom + '…'; try { await completer(s); } catch (e) { console.log('détails du spot :', e.message); } }
     choisirCatalogueAvant(i); if (s && s.monde) history.replaceState(null, '', '#spot=' + encodeURIComponent(s.monde)); };
-  function ouvrirLien() { const m = location.hash.match(/^#spot=([\w%-]+)$/), i = m ? CAT.findIndex(s => s.monde === decodeURIComponent(m[1])) : -1; if (i >= 0) choisirCatalogue(i); }
+  function ouvrirLien() { const m = location.hash.match(/^#spot=([\w%-]+)$/), i = m ? CAT.findIndex(s => s.monde === decodeURIComponent(m[1])) : -1; if (i >= 0) return choisirCatalogue(i);
+    const n = location.hash.match(/^#nom=(.+)$/); if (!n) return; let nom = ''; try { nom = decodeURIComponent(n[1]); } catch (e) { return; } const k = POINTS.findIndex(p => p.nom === nom), j = CAT.findIndex(s => s.nom === nom); if (k >= 0) choisir(k); else if (j >= 0) choisirCatalogue(j); }
   const choisirAvant = choisir;
   choisir = (i, ...a) => { choisirAvant(i, ...a); const p = POINTS[i]; fondAdapte(p); if (p.monde) chargerMeteo(p); chargerTerrain(p); };
 
@@ -254,12 +259,12 @@
     const lieu = x => ({lat: x.lat ?? x.center?.lat, lon: x.lon ?? x.center?.lon}), D = x => distance([p.lon, p.lat], [x.lon, x.lat]);
     t.parkings = []; t.abris = []; t.sources = 0; const lignes = []; t.sentiers = [];
     for (const x of e) { const g = x.tags || {}, l = lieu(x), nom = sur(g.name || '');
-      if (g.amenity === 'parking' && l.lat) t.parkings.push({...l, nom, prix: g.fee === 'yes' ? 'payant' : g.fee === 'no' ? 'gratuit' : '', places: g.capacity || '', d: D(l)});
+      if (g.amenity === 'parking' && l.lat) t.parkings.push({...l, nom, prix: g.fee === 'yes' ? 'payant' : g.fee === 'no' ? 'gratuit' : '', places: sur(g.capacity || ''), d: D(l)});
       else if ((g.tourism || g.amenity === 'shelter') && l.lat) t.abris.push({...l, genre: {alpine_hut: 'refuge', wilderness_hut: 'cabane', camp_site: 'camping'}[g.tourism] || 'abri', nom, d: D(l)});
       else if (g.natural === 'spring') t.sources++;
       else if (x.type === 'relation') { t.sentiers.push({ref: sur(g.ref || ''), nom: nom || sur(g.ref || 'sentier'), type: /^[in]wn$/.test(g.network) ? 'GR' : 'PR', lignes: (x.members || []).filter(m => m.geometry).map(m => m.geometry.filter(Boolean).map(q => [q.lon, q.lat])).filter(l => l.length > 1)}); }
       else if (x.geometry) lignes.push([x, x.geometry.filter(Boolean).map(q => [q.lon, q.lat])]);
-      else if (l.lat && p.monde) OBST.points.push({t: g['generator:source'] ? 'eolienne' : 'mat', h: g.height || null, ...l}); }
+      else if (l.lat && p.monde) OBST.points.push({t: g['generator:source'] ? 'eolienne' : 'mat', h: g.height ? sur(g.height) : null, ...l}); }
     t.parkings.sort((x, y) => x.d - y.d); t.abris.sort((x, y) => x.d - y.d);
     const altAbris = await altitudes(t.abris.slice(0, 5).map(x => [x.lon, x.lat])); altAbris.forEach((z, i) => { t.abris[i].alt = z == null ? null : Math.round(z); });
     if (p.monde) { await poserLignes(p, lignes); await poserSentiers(t.sentiers.filter(s => s.lignes.length)); }
@@ -272,7 +277,7 @@
       const lift = g.aerialway && !/goods|zip_line/.test(g.aerialway); change = true;
       if (lift) { const [a, b] = await altitudes([c[0], c[c.length - 1]]), haut = b >= a ? c[c.length - 1] : c[0], dz = Math.round(p.altitude - Math.max(a, b)), d = distance([p.lon, p.lat], haut) / 1000, ligneD = [p.nom, Math.round(d * 10) / 10, dz], deja = CATALOGUE.remontees.find(r => r.id === x.id);
         if (deja) deja.decos.push(ligneD); else CATALOGUE.remontees.push({id: x.id, nom: sur(g.name || g.ref || 'Remontée'), type: LIFTS[g.aerialway] || 'téléski', station: '', bas: Math.round(Math.min(a, b)), haut: Math.round(Math.max(a, b)), trace: c, decos: [ligneD], site: ''}); }
-      if (g.power || g.communication || /goods|zip_line/.test(g.aerialway || '') || lift) OBST.lignes.push({id: x.id, t: g.power === 'line' ? 'ht' : g.power ? 'bt' : g.communication ? 'tel' : 'cable', v: g.voltage || '', nom: sur(g.name || (lift ? 'Câble de remontée' : '')), h: null, c}); }
+      if (g.power || g.communication || /goods|zip_line/.test(g.aerialway || '') || lift) OBST.lignes.push({id: x.id, t: g.power === 'line' ? 'ht' : g.power ? 'bt' : g.communication ? 'tel' : 'cable', v: sur(g.voltage || ''), nom: sur(g.name || (lift ? 'Câble de remontée' : '')), h: null, c}); }
     if (!OBST.cases) OBST.cases = 1; if (!change) return; const F = (geometry, properties) => ({type: 'Feature', properties, geometry});
     carte.getSource('lifts')?.setData({type: 'FeatureCollection', features: CATALOGUE.remontees.map((r, i) => F({type: 'LineString', coordinates: r.trace}, {i, nom: `lift|🚡 ${barre(r.nom)}|${r.haut} m`}))});
     carte.getSource('obstacles')?.setData({type: 'FeatureCollection', features: OBST.lignes.filter(l => l.c.length > 1).map(l => F({type: 'LineString', coordinates: l.c}, {t: l.t, v: l.v, nom: l.nom, h: l.h ?? ''}))});

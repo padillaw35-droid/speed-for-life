@@ -3,17 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speed for Life · Speed Flying Béarn : où voler, en direct</title>
-<meta name="description" content="Speed for Life : score de volabilité de 601 décos des Pyrénées aux Alpes, carte 3D et satellite, balises en direct, finesse de ta voile du déco au posé, 722 parapentes homologués, pilotes en vol en direct.">
-<meta property="og:title" content="Speed for Life · Speed Flying Béarn : où voler, en direct">
-<meta property="og:description" content="601 décos, carte 3D, balises live, finesse de ta voile, pilotes en vol.">
+<title>speed4life · Speed Flying Béarn : où voler, en direct</title>
+<meta name="description" content="speed4life : 7 010 décos en France et dans 104 pays, note de vol, vent en direct, carte 3D et satellite, balises en direct, finesse de ta voile du déco au posé, 722 parapentes homologués, pilotes en vol en direct.">
+<meta property="og:title" content="speed4life · Speed Flying Béarn : où voler, en direct">
+<meta property="og:description" content="7 010 décos en France et dans 104 pays, carte 3D, vent en direct, finesse de ta voile, pilotes en vol.">
 <meta property="og:image" content="img/carte_proche.jpg">
 <meta name="theme-color" content="#060b14">
+<meta name="copyright" content="© 2026 speed4life, tous droits réservés">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ubwqyophrtgkfzymowjs.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="32x32" href="img/icone-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Speed 4 Life">
+<meta name="apple-mobile-web-app-title" content="speed4life">
 <style>
   :root { --fond:#060b14; --carte:#0d1626; --bord:#1b2a40; --texte:#e6f3ff; --pale:#8aa4bf; --or:#ffb43a; --vert:#3dff8a; --violet:#a46bff; }
   * { box-sizing:border-box }
@@ -132,6 +135,16 @@
     .visuel img + img { display:none }
     .cadre-carte { aspect-ratio:3/4 }
   }
+  .logo, nav a { white-space:nowrap } @media (max-width:1400px) { .logo small { display:none } }
+  #chercheSpot { width:100%; max-width:560px; display:block; margin:0 auto 26px; padding:14px 18px; border-radius:14px; border:1.5px solid var(--bord); background:var(--carte); color:var(--texte); font:inherit }
+  #chercheSpot:focus { outline:none; border-color:var(--or) }
+  .rangSpots { margin:18px 0 10px; font-size:17px } .puces { display:flex; flex-wrap:wrap; gap:8px }
+  .puces button { border:1px solid var(--bord); background:var(--carte); color:var(--texte); border-radius:99px; padding:8px 13px; font:inherit; font-size:14px; cursor:pointer }
+  .puces button b { color:var(--or); margin-left:5px } .puces button.actif { border-color:var(--or); background:#22304a }
+  #listeSpots { margin-top:20px; background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:18px; max-height:440px; overflow:auto; scroll-margin-top:80px }
+  #listeSpots .noms { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:4px 18px; margin-top:10px }
+  #listeSpots a { text-decoration:none; padding:7px 0; border-bottom:1px solid var(--bord); font-size:14.5px; overflow-wrap:anywhere } #listeSpots a:hover { color:var(--or) } #listeSpots small { color:var(--pale) }
+  .noteSpots { color:var(--pale); font-size:13.5px; margin-top:18px }
   .communaute { background:radial-gradient(ellipse at 50% 0, rgba(164,107,255,.16), transparent 60%) }
   .social { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:34px }
   .social a { min-width:210px; justify-content:center }
@@ -145,25 +158,25 @@
 </head>
 <body>
 <nav><div class="conteneur">
-  <a class="logo" href="#">🪂 Speed for Life <small style="font-size:11px;letter-spacing:2px;color:var(--pale);font-weight:600">SPEED FLYING BÉARN</small></a>
-  <div class="liens"><a href="#communaute">Communauté</a><a href="#comment">Comment ça marche</a><a href="#options">Toutes les options</a><a href="#direct">En direct</a><a href="#securite">Sécurité</a></div>
+  <a class="logo" href="#">🪂 speed4life <small style="font-size:11px;letter-spacing:2px;color:var(--pale);font-weight:600">SPEED FLYING BÉARN</small></a>
+  <div class="liens"><a href="#communaute">Communauté</a><a href="#spots">Les spots</a><a href="#comment">Comment ça marche</a><a href="#options">Toutes les options</a><a href="#direct">En direct</a><a href="#securite">Sécurité</a></div>
   <button id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
   <a class="bouton plein" href="carte.html">Carte en direct</a>
 </div></nav>
 
 <header><div class="conteneur">
   <div>
-    <div style="font-weight:800;letter-spacing:4px;color:var(--or);font-size:14px;margin-bottom:14px">SPEED FOR LIFE · LE RÉSEAU SOCIAL DU SPEED FLYING</div>
+    <div style="font-weight:800;letter-spacing:4px;color:var(--or);font-size:14px;margin-bottom:14px">SPEED4LIFE · LE RÉSEAU SOCIAL DU SPEED FLYING</div>
     <span class="pastille"><i></i><span id="etatDirect">Connexion au direct…</span></span>
-    <h1>Speed for Life, bien plus qu'une application : <em>c'est un réseau social.</em></h1>
-    <p class="accroche">Pilotes et randonneurs, ensemble sur la même carte : vois qui vole et qui marche en ce moment, avec sa photo et son tracé en direct, pose ton bivouac et rejoins celui des autres. Et toujours le vent de chaque déco, les balises et le relief pour savoir où ça vole, maintenant.</p>
+    <h1>speed4life, bien plus qu'une application : <em>c'est un réseau social.</em></h1>
+    <p class="accroche">Pilotes et randonneurs, ensemble sur la même carte : vois qui vole et qui marche en ce moment, avec sa photo et son tracé en direct, pose ton bivouac et rejoins celui des autres. Et toujours le vent de chaque déco, en France et dans le monde entier, les balises et le relief pour savoir où ça vole, maintenant.</p>
     <div class="actions">
       <a class="bouton plein" href="carte.html">🗺️ Rejoindre la carte en direct</a>
       <a class="bouton vide" href="#communaute">👥 Découvrir la communauté</a>
     </div>
     <div class="chiffres">
-      <div><b>601</b><span>décos notés</span></div>
-      <div><b>17</b><span>régions</span></div>
+      <div><b id="nbDecos">7 010</b><span>décos, dont 601 notés en direct</span></div>
+      <div><b id="nbPays">104</b><span>pays</span></div>
       <div><b>722</b><span>parapentes homologués</span></div>
       <div><b id="nbBalises">—</b><span>balises en direct</span></div>
     </div>
@@ -179,7 +192,7 @@
 
 <section id="communaute" class="communaute"><div class="conteneur">
   <div class="titre-section apparait"><small>Réseau social</small><h2>Bien plus qu'une application : une communauté</h2>
-    <p>Speed for Life relie ceux qui volent, ceux qui montent au déco et ceux qui dorment là-haut. Un pseudo, une photo, et tu fais partie de la carte.</p></div>
+    <p>speed4life relie ceux qui volent, ceux qui montent au déco et ceux qui dorment là-haut. Un pseudo, une photo, et tu fais partie de la carte.</p></div>
   <div class="bulles apparait">
     <span class="bulle"><i style="background:#7a1ea0">🪂</i><b id="nbVol">—</b>&nbsp;en vol</span>
     <span class="bulle"><i style="background:#148c4b">🥾</i><b id="nbRando">—</b>&nbsp;en rando</span>
@@ -197,7 +210,17 @@
     <a class="bouton insta" id="lienInsta" target="_blank" rel="noopener">📸 Suis-nous sur Instagram</a>
     <a class="bouton tiktok" id="lienTiktok" target="_blank" rel="noopener">🎵 Suis-nous sur TikTok</a>
   </div>
-  <p style="text-align:center;color:var(--pale);margin-top:22px">Partage tes vols avec <b style="color:var(--or)">#speedforlife</b> · partage toujours volontaire, ta position disparaît 15 minutes après.</p>
+  <p style="text-align:center;color:var(--pale);margin-top:22px">Partage tes vols avec <b style="color:var(--or)">#speed4life</b> · partage toujours volontaire, ta position disparaît 15 minutes après.</p>
+</div></section>
+
+<section id="spots" style="padding-bottom:40px"><div class="conteneur">
+  <div class="titre-section apparait"><small>Les spots</small><h2>Tous les décos, en France et dans le monde</h2>
+    <p>Choisis un massif ou un pays pour voir tous ses décos, puis touche un nom : la carte s'ouvre dessus.</p></div>
+  <input id="chercheSpot" type="search" autocomplete="off" placeholder="Chercher parmi 7 010 décos…" aria-label="Chercher un déco">
+  <h4 class="rangSpots">🇫🇷 France</h4><div class="puces" id="pucesFrance"></div>
+  <h4 class="rangSpots">🌍 Monde</h4><div class="puces" id="pucesMonde"></div>
+  <div id="listeSpots" hidden></div>
+  <p class="noteSpots">Hors de France, ce sont surtout des décos de parapente dont la pente et le dénivelé conviennent au speed flying. La pratique est à confirmer sur place, auprès du club local. Sources : OpenStreetMap (ODbL) et ParaglidingEarth (CC BY-SA 3.0).</p>
 </div></section>
 
 <section id="comment"><div class="conteneur">
@@ -207,7 +230,7 @@
   <div class="etape apparait">
     <div class="visuel"><span class="halo"></span><img src="img/regions.jpg" alt="Écran Régions"><img src="img/region_liste.jpg" alt="Liste des décos d'une région"></div>
     <div><span class="numero">01 · RÉGIONS</span><h3>Choisis où tu veux voler</h3>
-      <p>Pyrénées, Provence, Ardèche, Alpes, Jura et Vosges : 601 décos recensés, avec altitude, orientation déduite du relief, pente et posés.</p>
+      <p>601 décos des Pyrénées aux Vosges, et 6 409 autres dans 104 pays : altitude, orientation, pente, posés, parkings et sentiers.</p>
       <ul><li>« La région la plus proche de moi » par GPS</li><li>Filtre Speed (pente ≥ 30 %) ou tous les décos</li><li>Tes spots perso et favoris sont toujours gardés</li></ul></div>
   </div>
 
@@ -228,7 +251,7 @@
   <div class="etape apparait">
     <div class="visuel"><span class="halo"></span><img src="img/finesse.jpg" alt="Calque de finesse"></div>
     <div><span class="numero">04 · FINESSE</span><h3>Est-ce que ta voile arrive au posé ?</h3>
-      <p>Touche un déco : Speed for Life dessine la zone que ta voile peut atteindre, en tenant compte de sa finesse, du vent et du relief, puis te dit pour chaque posé ce qu'il te reste.</p>
+      <p>Touche un déco : speed4life dessine la zone que ta voile peut atteindre, en tenant compte de sa finesse, du vent et du relief, puis te dit pour chaque posé ce qu'il te reste.</p>
       <ul><li>Calcul sur 72 directions, relief réel tous les 120 m</li><li>« +227 m » d'avance, « manque 80 m » ou « ✗ relief »</li><li>S'adapte à la voile et au poids choisis</li></ul></div>
   </div>
 
@@ -248,14 +271,15 @@
 </div></section>
 
 <section id="options" style="padding-top:20px"><div class="conteneur">
-  <div class="titre-section apparait"><small>Toutes les options</small><h2>Tout ce que Speed for Life sait faire</h2></div>
+  <div class="titre-section apparait"><small>Toutes les options</small><h2>Tout ce que speed4life sait faire</h2></div>
   <div class="grille apparait">
-    <div class="tuile"><div class="ico">📡</div><h4>Balises en direct</h4><p>Pioupiou, FFVL, WindsMobi, MétéoSuisse et 78 stations Météo-France, fusionnées sur la carte.</p></div>
-    <div class="tuile"><div class="ico">🌬️</div><h4>Vent animé</h4><p>Courant d'air animé, vents en altitude par niveau, animation heure par heure sur 12 jours.</p></div>
+    <div class="tuile"><div class="ico">📡</div><h4>Balises du monde entier</h4><p>Pioupiou, FFVL, WindsMobi, MétéoSuisse, Météo-France, et plus de 6 000 stations de vent dans le monde : aéroports, Japon, Autriche, bouées.</p></div>
+    <div class="tuile"><div class="ico">🌬️</div><h4>Vent animé partout</h4><p>Courant d'air animé dans le monde entier, direction et force sur chaque flèche, vents en altitude par niveau, heure par heure.</p></div>
     <div class="tuile"><div class="ico">🌧️</div><h4>Radar de pluie</h4><p>Le radar en temps réel par-dessus le relief pour voir arriver les averses.</p></div>
     <div class="tuile"><div class="ico">⚡</div><h4>Obstacles aériens</h4><p>Lignes haute tension, électriques, téléphone et câbles autour de chaque déco, avec alerte si une ligne coupe la trajectoire.</p></div>
     <div class="tuile"><div class="ico">🥾</div><h4>Accès à pied</h4><p>Parkings les plus proches, sentiers balisés et itinéraire jusqu'au déco.</p></div>
-    <div class="tuile"><div class="ico">🎯</div><h4>Posés</h4><p>Jusqu'à 4 atterrissages par déco, avec la finesse nécessaire pour chacun.</p></div>
+    <div class="tuile"><div class="ico">🥾🪂</div><h4>Marche et vol</h4><p>La montée, le vol et le retour à la voiture tracés d'un geste, avec la durée et la trace GPX. Refuges et abris pour le bivouac.</p></div>
+    <div class="tuile"><div class="ico">🎯</div><h4>Posés</h4><p>Les atterrissages connus de chaque déco, avec la finesse nécessaire pour chacun.</p></div>
     <div class="tuile"><div class="ico">🧭</div><h4>Spots autour de moi</h4><p>Import des décollages OpenStreetMap dans un rayon de 20, 40 ou 80 km.</p></div>
     <div class="tuile"><div class="ico">🛡️</div><h4>Garantie et entretien</h4><p>Dates d'achat et de révision, rappel des 24 mois, conseils pour garder ta garantie.</p></div>
     <div class="tuile"><div class="ico">🎬</div><h4>Replay 3D et GPX</h4><p>Ton vol rejoué en 3D sur le relief, statistiques, export GPX.</p></div>
@@ -267,7 +291,7 @@
 </div></section>
 
 <section id="direct" class="direct"><div class="conteneur">
-  <div class="titre-section apparait"><small>En direct</small><h2>La carte de vol Speed for Life, en temps réel</h2>
+  <div class="titre-section apparait"><small>En direct</small><h2>La carte de vol speed4life, en temps réel</h2>
     <p>Décos notés, balises, vents, thermiques, neige, zones de finesse par voile, obstacles, pilotes et randonneurs en direct. Elle se met à jour toute seule pendant que tu la regardes.</p></div>
   <div class="cadre-carte apparait" id="cadreCarte">
     <div class="voile-clic" id="lancerCarte"><span class="bouton plein">▶ Charger la carte 3D en direct</span><small style="color:#cfe3f5">Environ 5 Mo · s'ouvre en plein écran sur téléphone</small></div>
@@ -283,21 +307,45 @@
 
 <section id="securite" style="padding-top:40px"><div class="conteneur">
   <div class="titre-section apparait"><small>Sécurité</small><h2>Une aide à la décision, pas une autorisation de vol</h2>
-    <p>Speed for Life t'aide à choisir, mais c'est toi qui décides sur place. Regarde la manche à air, les balises et le ciel, et respecte la réglementation des sites. Finesse et vitesse sont des estimations : mesure les tiennes sur une trace de vol. Ne vole jamais hors de la fourchette de poids du constructeur.</p></div>
+    <p>speed4life t'aide à choisir, mais c'est toi qui décides sur place. Regarde la manche à air, les balises et le ciel, et respecte la réglementation des sites. Finesse et vitesse sont des estimations : mesure les tiennes sur une trace de vol. Ne vole jamais hors de la fourchette de poids du constructeur.</p></div>
 </div></section>
 
 <div class="appel"><div class="conteneur apparait">
-  <h2>Rejoins la communauté Speed for Life</h2>
+  <h2>Rejoins la communauté speed4life</h2>
   <p style="color:var(--pale);margin-bottom:30px">Application Android (iPhone bientôt), carte en direct gratuite. Un pseudo, une photo, et c'est parti.</p>
   <a class="bouton plein" href="carte.html">🗺️ Voir qui vole maintenant</a>
 </div></div>
 
 <footer><div class="conteneur">
-  <span>© 2026 Speed for Life · tous droits réservés, reproduction interdite sans autorisation (<a href="LICENSE.txt" style="color:inherit">licence</a>). Données : © contributeurs OpenStreetMap (ODbL), relief AWS Terrain Tiles, IGN Géoplateforme, Open-Meteo, Pioupiou, homologations DHV et Air Turquoise.</span>
-  <span>Speed for Life · Speed Flying Béarn 🪂</span>
+  <span>© 2026 speed4life · tous droits réservés, reproduction interdite sans autorisation (<a href="LICENSE.txt" style="color:inherit">licence</a>). Données : © contributeurs OpenStreetMap (ODbL), relief AWS Terrain Tiles, IGN Géoplateforme, Open-Meteo, Pioupiou, homologations DHV et Air Turquoise.</span>
+  <span>speed4life · Speed Flying Béarn 🪂</span>
 </div></footer>
 
 <script>
+// le site ne s'affiche que chez lui : pas de copie telle quelle, pas d'incrustation dans un autre site
+(() => { let cadre = false; try { cadre = top !== self && top.location.host !== location.host; } catch (e) { cadre = true; }
+  if (['padillaw35-droid.github.io', 'localhost', '127.0.0.1', ''].includes(location.hostname) && !cadre) return;
+  document.body.innerHTML = '<p style="padding:40px;text-align:center;font-size:20px">Copie non autorisée. Le vrai site : <a target="_top" href="https://padillaw35-droid.github.io/speed-for-life/">speed4life</a></p>'; throw new Error('copie non autorisée'); })();
+// tous les spots : massifs français et pays, listes lues à la demande
+(() => { const $ = (id) => document.getElementById(id), boite = $('listeSpots'), simple = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), fr = (n) => n.toLocaleString('fr-FR');
+  let france = null, monde = null, noms = [], choix = null;
+  const lire = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const lireFrance = async () => france || (france = (await lire('monde/france.json')).map(([nom, zone, alt]) => ({ nom, zone, alt, lien: 'carte.html#nom=' + encodeURIComponent(nom) })));
+  const lireMonde = async () => { if (monde) return monde; const d = await lire('monde/index.json'); return monde = d.spots.map((s) => ({ nom: s[1], zone: d.pays[s[11]][1] === 'France' ? 'Autres massifs' : d.pays[s[11]][1], alt: s[4], lien: 'carte.html#spot=' + encodeURIComponent(s[0]) })); };
+  function montrer(titre, l, limite = 1500) { boite.hidden = false; boite.textContent = ''; const t = document.createElement('b'); t.textContent = `${titre} · ${fr(l.length)} déco${l.length > 1 ? 's' : ''}`; const g = document.createElement('div'); g.className = 'noms';
+    l.slice(0, limite).forEach((s) => { const a = document.createElement('a'), p = document.createElement('small'); a.href = s.lien; a.textContent = s.nom + ' '; p.textContent = [s.montre ? s.zone : '', s.alt != null ? fr(s.alt) + ' m' : ''].filter(Boolean).join(' · '); a.append(p); g.append(a); }); boite.append(t, g);
+    if (l.length > limite) { const p = document.createElement('p'); p.className = 'noteSpots'; p.textContent = 'Précise ta recherche pour voir la suite.'; boite.append(p); } boite.scrollTop = 0; }
+  function puce(ou, nom, n, source) { const b = document.createElement('button'), c = document.createElement('b'); b.type = 'button'; b.textContent = nom; c.textContent = fr(n); b.append(c);
+    b.onclick = async () => { document.querySelectorAll('.puces .actif').forEach((x) => x.classList.remove('actif')); if (choix === b) { choix = null; boite.hidden = true; return; } choix = b; b.classList.add('actif'); $('chercheSpot').value = '';
+      try { const l = (await source()).filter((s) => s.zone === nom).sort((x, y) => x.nom.localeCompare(y.nom, 'fr')); if (choix !== b) return; montrer(nom, l); boite.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { montrer('Liste indisponible, réessaie dans un instant', []); } };
+    $(ou).append(b); }
+  (async () => { try { const f = await lireFrance(), r = await lire('monde/rapport.json'), z = {}; f.forEach((s) => { z[s.zone] = (z[s.zone] || 0) + 1; });
+      Object.entries(z).sort((a, b) => b[1] - a[1]).forEach(([n, k]) => puce('pucesFrance', n, k, lireFrance)); const pays = r.par_pays, ailleurs = pays.find((p) => p[0] === 'France'); if (ailleurs) puce('pucesFrance', 'Autres massifs', ailleurs[1], lireMonde);
+      pays.filter((p) => p[0] !== 'France').forEach(([n, k]) => puce('pucesMonde', n, k, lireMonde));
+      $('nbDecos').textContent = fr(f.length + r.speed); $('nbPays').textContent = pays.length; $('chercheSpot').placeholder = `Chercher parmi ${fr(f.length + r.speed)} décos…`; } catch (e) {} })();
+  let attente = 0; $('chercheSpot').oninput = () => { clearTimeout(attente); attente = setTimeout(async () => { const q = simple($('chercheSpot').value.trim()); document.querySelectorAll('.puces .actif').forEach((x) => x.classList.remove('actif')); choix = null; if (q.length < 2) { boite.hidden = true; return; }
+    try { const tous = [...await lireFrance(), ...await lireMonde()], mots = q.split(/\s+/); if (simple($('chercheSpot').value.trim()) !== q) return; montrer('Résultats', tous.filter((s) => { const n = simple(s.nom + ' ' + s.zone); return mots.every((m) => n.includes(m)); }).map((s) => ({ ...s, montre: true })), 150); } catch (e) {} }, 250); };
+})();
 // téléphone ou ordinateur
 const telephone = matchMedia('(max-width: 860px)');
 const liens = document.querySelector('nav .liens'), burger = document.getElementById('burger');
@@ -318,10 +366,10 @@ document.querySelectorAll('.apparait').forEach((el) => obs.observe(el));
 // carte chargée seulement sur demande (5 Mo)
 document.getElementById('lancerCarte').onclick = () => {
   if (telephone.matches) { location.href = 'carte.html'; return; }   // sur téléphone : carte en plein écran, plus confortable
-  document.getElementById('cadreCarte').innerHTML = '<iframe src="carte.html" title="Carte de vol Speed for Life en direct" allow="geolocation; fullscreen"></iframe>';
+  document.getElementById('cadreCarte').innerHTML = '<iframe src="carte.html" title="Carte de vol speed4life en direct" allow="geolocation; fullscreen"></iframe>';
 };
 // direct : ce que le site publie + pilotes en vol (Supabase, lecture seule)
-// comptes Instagram et TikTok de Speed for Life (sans le @) : les boutons apparaissent quand ils sont remplis
+// comptes Instagram et TikTok de speed4life (sans le @) : les boutons apparaissent quand ils sont remplis
 const RESEAUX = { instagram: 'willy40500', tiktok: 'willy40090' };
 (() => { const n = (x) => String(x || '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '');
   const i = n(RESEAUX.instagram), t = n(RESEAUX.tiktok);

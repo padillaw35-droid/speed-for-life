@@ -363,7 +363,7 @@ def principal():
         s["nom"] += f" {vus[cle]}" if vus[cle] > 1 else ""
     codes = sorted({s["pays"] for s in speed})
     SORTIE.mkdir(exist_ok=True)
-    for f in (f for f in SORTIE.glob("*.json") if not f.name.startswith("acces-")):
+    for f in (f for f in SORTIE.glob("*.json") if not f.name.startswith(("acces-", "france"))):
         f.unlink()
     ecrire = lambda nom, d: (SORTIE / nom).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     ecrire("index.json", {"date": time.strftime("%Y-%m-%d"), "pays": [[c, PAYS.get(c, "Autres")] for c in codes], "champs": "id,nom,lat,lon,alt,orientations,deduit,pente,denivele,cite,officiel,pays",
