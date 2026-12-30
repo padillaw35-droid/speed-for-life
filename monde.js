@@ -100,7 +100,7 @@
   const loinDeFrance = () => { const c = carte.getCenter(); return !dansRegions(c.lat, c.lng); };
   const dansVue = () => { if (carte.getZoom() < 7.5) return () => false; const b = carte.getBounds(), h = (b.getNorth() - b.getSouth()) / 3, l = (b.getEast() - b.getWest()) / 3, s = b.getSouth() - h, n = b.getNorth() + h, o = b.getWest() - l, e = b.getEast() + l;
     return (la, lo) => la > s && la < n && lo > o && lo < e; };
-  const enObjet = x => ({nom: x[0], reseau: reseauxMonde[x[1]] || '', lat: x[2], lon: x[3], altitude: x[4], vent: x[5], rafales: x[6], direction: x[7], date: new Date(x[8] * 60000).toISOString()});
+  const enObjet = x => ({nom: x[0], reseau: (reseauxMonde[x[1]] || '').replace('aéroport', 'aérodrome'), lat: x[2], lon: x[3], altitude: x[4], vent: x[5], rafales: x[6], direction: x[7], date: new Date(x[8] * 60000).toISOString()});
   const reunirAvant = reunirBalises;
   reunirBalises = listes => { const ici = reunirAvant(listes), vue = dansVue(), vus = new Set(ici.map(b => b.lat.toFixed(2) + b.lon.toFixed(2))), limite = Date.now() - 5400e3;
     for (const b of [...listes.flat(), ...monde.map(enObjet)]) { const t = Date.parse(b.date), cle = Number.isFinite(b.lat) && Number.isFinite(b.lon) ? b.lat.toFixed(2) + b.lon.toFixed(2) : '';
@@ -184,7 +184,7 @@
     return [Math.round(borne(n, 0, 100)), r];
   }
   window.noteMonde = p => { if (!p.meteoA || Date.now() - p.meteoA > 3 * 3600e3) return null; if (!jourNotes) return p.score; const j = (p.jours || []).find(x => x[0] === jourNotes); return j ? j[1] : null; };
-  const HEURES = 'wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,cape,cloud_cover_low,is_day,temperature_2m';
+  const HEURES = 'wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,cape,cloud_cover_low,is_day,temperature_2m,snowfall,snow_depth,freezing_level_height,shortwave_radiation,boundary_layer_height';
   function appliquer(p, d) {
     const h = d.hourly, lire = i => ({vent: h.wind_speed_10m[i], dir: h.wind_direction_10m[i], rafales: h.wind_gusts_10m[i] ?? 0, pluie: h.precipitation[i] ?? 0, cape: h.cape ? h.cape[i] ?? 0 : 0, nuages: h.cloud_cover_low ? h.cloud_cover_low[i] ?? 0 : 0, jour: h.is_day[i]});
     const c = d.current; if (!c || c.wind_speed_10m == null) return; const ici = Math.max(0, h.time.findIndex(t => t.slice(0, 13) === c.time.slice(0, 13))), parJour = {};
@@ -193,7 +193,8 @@
       while (a > 0 && l[a - 1][1] >= top - 10) a--; while (b < l.length - 1 && l[b + 1][1] >= top - 10) b++; return [j, top, top >= 30 ? `${l[a][0]}h-${l[b][0] + 1}h` : '', l[k][2]]; });
     const x = {...lire(ici), vent: c.wind_speed_10m, dir: c.wind_direction_10m, rafales: c.wind_gusts_10m ?? 0, pluie: c.precipitation ?? 0, jour: c.is_day}, brut = {vent: Math.round(x.vent), direction: Math.round(x.dir), rafales: Math.round(Math.max(x.rafales, x.vent)), source: 'meilleur modèle local, Open-Meteo'};
     const m = fusionBalises(p, brut) || brut, [score, raisons] = noter(p.orientations, {...x, vent: m.vent, dir: m.direction, rafales: m.rafales});
-    return {...m, score, raisons, jours, meteoA: Date.now(), heureLocale: c.time.slice(11), fuseau: d.timezone_abbreviation, ciel: {temp: c.temperature_2m, pluie: c.precipitation, cape: x.cape, nuages: x.nuages}};
+    const heures = {t0: Math.round((Date.parse(h.time[0] + 'Z') / 1000 - d.utc_offset_seconds) / 3600), alt: d.elevation, v: h.wind_speed_10m, d: h.wind_direction_10m, neige: h.snow_depth, chute: h.snowfall, iso0: h.freezing_level_height, soleil: h.shortwave_radiation, couche: h.boundary_layer_height, temp: h.temperature_2m};
+    return {...m, score, raisons, jours, heures, meteoA: Date.now(), heureLocale: c.time.slice(11), fuseau: d.timezone_abbreviation, ciel: {temp: c.temperature_2m, pluie: c.precipitation, cape: x.cape, nuages: x.nuages}};
   }
   const jumeau = p => p.monde && CAT.find(s => s.monde === p.monde);
   const demander = (l, plus = '') => obtenir(`https://api.open-meteo.com/v1/forecast?timezone=auto&latitude=${l.map(p => p.lat).join(',')}&longitude=${l.map(p => p.lon).join(',')}&elevation=${l.map(p => p.altitude ?? 'nan').join(',')}${plus}`).then(d => [].concat(d));
@@ -201,12 +202,13 @@
   async function chargerMeteo(p) {
     if (p.meteoA && Date.now() - p.meteoA < 900e3 && p.modeles || enCoursMeteo.has(p.monde)) return; enCoursMeteo.add(p.monde);
     try {
-      const [[d], m] = await Promise.all([demander([p], `&forecast_days=12&hourly=${HEURES}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,temperature_2m,is_day`),
-        demander([p], '&models=ecmwf_ifs025,icon_seamless,gfs_seamless&forecast_hours=1&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m').catch(() => null)]);
-      const r = appliquer(p, d); if (!r) throw new Error('prévision vide');
+      const [[d], m, haut] = await Promise.all([demander([p], `&forecast_days=12&hourly=${HEURES}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,temperature_2m,is_day`),
+        demander([p], '&models=ecmwf_ifs025,icon_seamless,gfs_seamless&forecast_hours=1&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m').catch(() => null),
+        demander([p], '&forecast_days=12&hourly=' + [850, 800, 700].map(n => `wind_speed_${n}hPa,wind_direction_${n}hPa`).join(',')).catch(() => null)]);
+      const r = appliquer(p, d); if (!r) throw new Error('prévision vide'); if (haut) r.heures.haut = haut[0].hourly;
       if (m) { r.modeles = {}; [['ecmwf_ifs025', 'ECMWF'], ['icon_seamless', 'ICON'], ['gfs_seamless', 'GFS']].forEach(([c, n]) => { const h = m[0].hourly, v = h['wind_speed_10m_' + c]; if (v && v[0] != null) r.modeles[n] = [v[0], h['wind_direction_10m_' + c][0], h['wind_gusts_10m_' + c]?.[0] ?? v[0]]; }); }
       Object.assign(p, r); const s = jumeau(p); if (s) Object.assign(s, r); p.explication = expliquer(p);
-      const k = POINTS.indexOf(p); if (k >= 0) majMarqueurDeco(k); if (actif(p)) { ecrireFiche(); portee(p); }
+      const k = POINTS.indexOf(p); if (k >= 0) majMarqueurDeco(k); if (actif(p)) { ecrireFiche(); portee(p); } rafraichirVents();
     } catch (e) { p.meteoErreur = e.message; if (actif(p)) ecrireFiche(); } finally { enCoursMeteo.delete(p.monde); }
   }
   let lots = 0, attenteLot = 0;                        // les spots visibles reçoivent leur note, par paquets, sans dépasser le quota gratuit
@@ -215,7 +217,7 @@
     const l = CAT.filter((s, i) => s.monde && !promus.has(i) && b.contains([s.lon, s.lat]) && !(s.meteoA && Date.now() - s.meteoA < 3600e3)).sort((x, y) => Math.hypot(x.lon - c.lng, x.lat - c.lat) - Math.hypot(y.lon - c.lng, y.lat - c.lat)).slice(0, 25);
     if (!l.length) return; lots++;
     try { (await demander(l, `&forecast_days=5&hourly=${HEURES}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,temperature_2m,is_day`)).forEach((d, i) => { const r = appliquer(l[i], d); if (r) Object.assign(l[i], r); });
-      dessinerCatalogue(); majFinesseVue(); clearTimeout(attenteLot); attenteLot = setTimeout(meteoVue, 2500); } catch (e) { console.log('météo des spots de la vue :', e.message); }
+      dessinerCatalogue(); majFinesseVue(); rafraichirVents(); clearTimeout(attenteLot); attenteLot = setTimeout(meteoVue, 2500); } catch (e) { console.log('météo des spots de la vue :', e.message); }
   }
   carte.on('moveend', () => { clearTimeout(attenteLot); attenteLot = setTimeout(meteoVue, 1800); });
   setInterval(() => { if (decoActif !== null && POINTS[decoActif].monde && !document.hidden) chargerMeteo(POINTS[decoActif]); }, 300000);
@@ -352,7 +354,7 @@
       + (p.vent == null ? `<div class="ligne petit">${p.meteoErreur ? 'Météo indisponible pour le moment.' : 'Lecture de la météo…'}</div>` : `<div class="ligne">🌬 <b>${p.vent} km/h</b> ${flecheVent(p.direction, couleurVent(p.vent))} du <b>${dir8(p.direction)}</b> · rafales ${p.rafales} <span class="petit">(${p.source}, ${p.heureLocale} heure du spot)</span></div>`);
     if (p.jours && p.jours.length) h += '<div class="bande">' + p.jours.map(([j, k, creneau, vent]) => { const d = new Date(j + 'T12:00'); return `<span style="background:${couleurNote(k)}" onclick="choisirJour('${j}')" title="${d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'})} : ${k}/100${creneau ? ', créneau ' + creneau : ''}, vent ${vent} km/h"><small>${NOMS_COURTS[d.getDay()]}</small>${k}</span>`; }).join('') + '</div>';
     if (p.modeles) h += '<table>' + Object.entries(p.modeles).map(([k, v]) => `<tr><td class="petit">${k}</td><td>${Math.round(v[0])} km/h ${dir8(v[1])}</td><td class="petit">raf. ${Math.round(v[2])}</td></tr>`).join('') + '</table>';
-    h += ficheBalises(p);
+    h += ficheAir(p) + ficheBalises(p);
     if (p.acces) h += `<div class="ligne">🅿 ${p.acces.parking.nom}</div>` + (m ? `<div class="ligne">🥾 <b>${hm(m.duree_min)}</b> · ${m.distance_km} km · +${m.denivele_plus} m</div>${m.hors_sentier_m ? `<div class="ligne petit">dont ${m.hors_sentier_m} m hors sentier à la fin</div>` : ''}${profilSVG(m.profil)}` : '<div class="ligne petit">déco au bord de la route</div>');
     if (p.aller) h += `<div class="ligne petit">🚗 ${p.aller}</div>`;
     remonteesDe(p).slice(0, 3).forEach(([r, d]) => { h += `<div class="ligne">🚡 <b>${r.nom}</b> <span class="petit">${r.type}</span><br>${r.bas} → <b>${r.haut} m</b>, arrivée à ${d[1]} km du déco${d[2] > 30 ? ` et ${d[2]} m plus bas` : d[2] < -30 ? ` et ${-d[2]} m plus haut` : ''}</div>`; });
@@ -367,6 +369,107 @@
   const ficheAvantMonde = ficheHTML;
   ficheHTML = p => p.monde ? ficheMonde(p) : ficheAvantMonde(p).replace(/(<details>)(?![\s\S]*<details>)/, () => ficheBalises(p) + ficheCircuit(p) + '<details>');
 
+  // ============================================================ 🌬 l'air du monde entier : flèches, force, courant animé, rose des vents, thermiques
+  // Là où la carte n'a pas de vent (elle couvre le Sud et l'est de la France), une grille de prévisions Open-Meteo suit la vue : maille
+  // plus fine quand on s'approche, points gardés en mémoire. Aux décos et aux balises, leur propre vent l'emporte sur la grille.
+  const PAS_AIR = [.05, .07, .1, .15, .2, .3, .4, .6, .8, 1.2, 2, 3, 4, 5, 7.5, 10, 15, 30], NIVEAUX = {sol: '10m', 1500: '850hPa', 2000: '800hPa', 3000: '700hPa'}, FUSEAU = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
+  const VARS_AIR = [...Object.values(NIVEAUX).map(n => `wind_speed_${n},wind_direction_${n}`), 'shortwave_radiation', 'boundary_layer_height'].join(',');
+  const airLu = new Map(); let air = null, attenteAir = 0, tourAir = 0, connusFrance = null;
+  const cleAir = (pas, i, j, jour) => `${pas}|${i}|${j}|${jour}`, tourLon = x => ((x + 180) % 360 + 360) % 360 - 180;
+  const instant = () => Math.floor(new Date(`${jourSel.value}T${String(heureSel.value).padStart(2, '0')}:00`).getTime() / 3600e3);
+  function vueAir() {                                  // la vue, sans l'horizon lointain d'une carte très inclinée
+    const b = carte.getBounds(), c = carte.getCenter(), l = 360 / Math.pow(2, carte.getZoom()) * toile.clientWidth / 512, k = Math.max(.2, Math.cos(c.lat * RAD)), h = l * k * toile.clientHeight / toile.clientWidth;
+    return [Math.max(b.getWest(), c.lng - l), Math.min(b.getEast(), c.lng + l), Math.max(b.getSouth(), c.lat - h, -80), Math.min(b.getNorth(), c.lat + h, 82)];
+  }
+  function dejaCouvert([o, e, s, n]) {                 // la carte d'origine connaît-elle déjà le vent de cette vue ?
+    connusFrance = connusFrance || [...VENTS, ...(VC ? VC.rangs.map(k => CAT[k]) : [])].filter(Boolean); let oui = 0;
+    for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) { const lo = o + (e - o) * (a + .5) / 5, la = s + (n - s) * (b + .5) / 4; if (connusFrance.some(p => Math.abs(p.lon - lo) * .73 < .25 && Math.abs(p.lat - la) < .25)) oui++; }
+    return oui >= 13;
+  }
+  function quotaAir(n) { let q = {h: 0, n: 0}; const h = Math.floor(Date.now() / 3600e3); try { q = JSON.parse(localStorage.getItem('sfl_air') || '{}'); } catch (e) {} if (q.h !== h) q = {h, n: 0}; if (q.n + n > 3000) return false; q.n += n; try { localStorage.setItem('sfl_air', JSON.stringify(q)); } catch (e) {} return true; }
+  function planifierAir(delai = 700) { clearTimeout(attenteAir); attenteAir = setTimeout(chargerAir, delai); }
+  async function chargerAir() {
+    if (document.hidden || !carte.getSource('vents')) return; const v = vueAir(), z = carte.getZoom(), jour = jourSel.value;
+    if (dejaCouvert(v)) { if (air) { air = null; tourAir++; bornesHeures(); majVents(); majThermSud(); majCiel(); preparerColonnes(); } else if (nbMonde && z >= 7) rafraichirVents(); return; }
+    let pas, i0, i1, j0, j1; for (pas of PAS_AIR) { i0 = Math.floor(v[0] / pas); i1 = Math.ceil(v[1] / pas); j0 = Math.floor(v[2] / pas); j1 = Math.ceil(v[3] / pas); if ((i1 - i0 + 1) * (j1 - j0 + 1) <= (z < 3.5 ? 420 : 90)) break; }
+    const manque = [], vus = new Set(), limite = Date.now() - 2 * 3600e3;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const lat = j * pas, lon = tourLon(i * pas), ii = Math.round(lon / pas), c = cleAir(pas, ii, j, jour); if (Math.abs(lat) > 85 || vus.has(c)) continue; vus.add(c); const x = airLu.get(c); if (!x || x.t < limite) manque.push({lat, lon, c}); }
+    const tour = ++tourAir;
+    if (manque.length) { if (!quotaAir(manque.length)) { console.log('vent du monde : quota horaire atteint'); return; }
+      const lots = []; for (let k = 0; k < manque.length; k += 100) lots.push(manque.slice(k, k + 100));
+      const rep = await Promise.allSettled(lots.map(async l => { const d = [].concat(await obtenir(`https://api.open-meteo.com/v1/forecast?timezone=${encodeURIComponent(FUSEAU)}&start_date=${jour}&end_date=${jour}&latitude=${l.map(p => +p.lat.toFixed(3)).join(',')}&longitude=${l.map(p => +p.lon.toFixed(3)).join(',')}&hourly=${VARS_AIR}`, {}, 45000));
+        d.forEach((x, k) => airLu.set(l[k].c, {t: Date.now(), alt: x.elevation, h: x.hourly})); }));
+      const rate = rep.find(x => x.status === 'rejected'); if (rate) { console.log('vent du monde :', rate.reason.message); if (rep.every(x => x.status === 'rejected')) { planifierAir(20000); return; } planifierAir(8000); }
+      if (airLu.size > 6000) [...airLu.keys()].slice(0, 2000).forEach(c => airLu.delete(c)); }
+    if (tour !== tourAir) return;                      // la vue ou le jour a changé pendant la lecture
+    const neuf = !air; air = {pas, i0, i1, j0, j1, jour}; if (neuf) { bornesHeures(); if (jour === aujourdhui && !lecture) heureSel.value = new Date().getHours(); }
+    majVents(); majThermSud(); majCiel(); preparerColonnes();
+  }
+  const bornesAvant = bornesHeures;                    // ailleurs, il peut faire jour quand il fait nuit ici : les 24 heures sont proposées
+  bornesHeures = () => { if (!air) return bornesAvant(); heureSel.min = 0; heureSel.max = 23; };
+  const pointAir = (i, j) => { const x = airLu.get(cleAir(air.pas, Math.round(tourLon(i * air.pas) / air.pas), j, jourSel.value)); return x || null; };
+  function valeurAir(x) { const n = NIVEAUX[niveauSel.value], h = +heureSel.value, v = x.h['wind_speed_' + n][h], d = x.h['wind_direction_' + n][h]; return v == null || d == null || (niveauSel.value !== 'sol' && x.alt > +niveauSel.value + 300) ? null : [v, d]; }
+  let grilleUV = new Map();
+  function heureSpot(s) { const h = s.heures; if (!h) return -1; const k = instant() - h.t0; return k >= 0 && k < h.v.length ? k : -1; }
+  function ventSpot(s, niveau) { const k = heureSpot(s), h = s.heures; if (k < 0) return null; if (niveau === 'sol') return h.v[k] == null ? null : [Math.round(h.v[k]), Math.round(h.d[k])];
+    const n = NIVEAUX[niveau]; if (!h.haut || (s.altitude || 0) > +niveau + 300 || h.haut['wind_speed_' + n][k] == null) return null; return [Math.round(h.haut['wind_speed_' + n][k]), Math.round(h.haut['wind_direction_' + n][k])]; }
+  const ventsAvant = ventsCatalogue;
+  ventsCatalogue = () => { const l = ventsAvant(); grilleUV = new Map();
+    if (air) { const pres = VENTS.filter(v => valeurVent(v)); for (let i = air.i0; i <= air.i1; i++) for (let j = air.j0; j <= air.j1; j++) { const x = pointAir(i, j), w = x && valeurAir(x); if (!w) continue; const a = (w[1] + 180) * RAD, lon = i * air.pas, lat = j * air.pas;
+      grilleUV.set(i + ',' + j, [w[0] * Math.sin(a), w[0] * Math.cos(a)]);
+      if (!pres.some(v => Math.abs(v.lon - lon) < air.pas * .5 && Math.abs(v.lat - lat) < air.pas * .5)) l.push([{nom: '', lon, lat, grille: true}, Math.round(w[0]), Math.round(w[1])]); } }
+    if (nbMonde && carte.getZoom() >= 7) { const b = carte.getBounds(); for (const s of CAT) if (s.monde && s.heures && b.contains([s.lon, s.lat])) { const w = ventSpot(s, niveauSel.value); if (w) l.push([s, ...w]); } }
+    return l; };
+  let ventsBientot = 0; function rafraichirVents() { clearTimeout(ventsBientot); ventsBientot = setTimeout(() => { majVents(); majCiel(); preparerColonnes(); }, 150); }
+  const zoneAvant = zone; zone = () => { if (!air) return zoneAvant(); return vueAir(); };
+  const reinitAvant = reinitialiserParticules;         // l'animation lit la grille directement ; il ne reste ici que les décos et les balises
+  reinitialiserParticules = () => { reinitAvant(); if (!air) return; const [o, e, s, n] = zone(), m = Math.min(1, air.pas * 2);
+    champVu = champ.filter(p => p.lon > o - m && p.lon < e + m && p.lat > s - m && p.lat < n + m && !(Math.abs(p.lon / air.pas - Math.round(p.lon / air.pas)) < 1e-6 && grilleUV.has(Math.round(p.lon / air.pas) + ',' + Math.round(p.lat / air.pas))));
+    if (champVu.length > 160) { const k = Math.ceil(champVu.length / 160); champVu = champVu.filter((_, i) => i % k === 0); } majRose(); };
+  const nouvelleAvant = nouvelle;                      // vu de loin, des filets plus courts : l'air ne s'entasse pas dans les zones calmes
+  nouvelle = p => { nouvelleAvant(p); const z = carte.getZoom(); if (air && z < 6) p.vie *= borne(.3 + (z - 1.5) * .15, .3, 1); return p; };
+  const ventAvant = ventEn;
+  ventEn = (lon, lat) => { if (!air) return ventAvant(lon, lat);
+    const x = lon / air.pas, y = lat / air.pas, i = Math.floor(x), j = Math.floor(y); let su = 0, sv = 0, sp = 0;
+    for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const g = grilleUV.get((i + a) + ',' + (j + b)), w = (a ? x - i : 1 - x + i) * (b ? y - j : 1 - y + j); if (g && w > 0) { su += w * g[0]; sv += w * g[1]; sp += w; } }
+    if (sp) { su /= sp; sv /= sp; sp = 1; }
+    const L2 = Math.pow(Math.min(.12, air.pas * .3), 2), c = Math.cos(lat * RAD); let pres = !!sp;
+    for (const p of champVu) { const dx = (p.lon - lon) * c, dy = p.lat - lat, d2 = dx * dx + dy * dy + 1e-6; if (d2 > .06) continue; pres = true; const w = (p.w || 1) * Math.pow(L2 / d2, 2); su += w * p.u; sv += w * p.v; sp += w; }
+    return pres && sp ? [su / sp, sv / sp] : null; };
+  carte.on('moveend', () => planifierAir()); jourSel.addEventListener('change', () => planifierAir(50));
+
+  // Soleil, neige et thermiques au bon endroit du globe (heure solaire du lieu, soleil au nord dans l'hémisphère sud)
+  window.azimutSoleil = (lon, lat) => { const d = new Date(instant() * 3600e3), n = (d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, dec = -23.44 * Math.cos(2 * Math.PI * (n + 10) / 365) * RAD, H = ((d.getUTCHours() + lon / 15 - 12) * 15) * RAD;
+    return (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat * RAD) - Math.tan(dec) * Math.cos(lat * RAD)) / RAD + 540) % 360; };
+  const forceAvant = forceThermique;
+  forceThermique = (s, c, vent) => { if (!s.monde) return forceAvant(s, c, vent); if (!c || c.soleil < 120) return 0; const az = azimutSoleil(s.lon, s.lat), face = s.orientations.length ? Math.max(...s.orientations.map(o => .5 + .5 * Math.cos((deg(o) - az) * RAD))) : .7;
+    return Math.min(1, c.soleil / 650) * (.25 + .75 * (c.couche == null ? .4 : borne((c.couche - 80) / 1000, 0, 1))) * face * (vent == null ? 1 : borne(1 - (vent - 15) / 25, .15, 1)) * (c.neige > 5 ? .6 : 1); };
+  function cielSpot(s) { const k = heureSpot(s), h = s.heures; if (k < 0 || !h.soleil || h.soleil[k] == null) return null; const v = (t, m = 1) => t && t[k] != null ? t[k] * m : null; return {neige: Math.round(v(h.neige, 100) || 0), chute: v(h.chute) || 0, iso0: v(h.iso0) == null ? null : Math.round(v(h.iso0) / 50) * 50, couche: v(h.couche), soleil: h.soleil[k], temp: v(h.temp) == null ? null : Math.round(v(h.temp))}; }
+  const cielAvant = majCiel;
+  majCiel = () => { cielAvant(); if (!nbMonde) return; const b = carte.getBounds(), vus = CAT.filter(s => s.monde && s.heures && b.contains([s.lon, s.lat])).map(s => ({s, c: cielSpot(s)})).filter(x => x.c); if (!vus.length) return;
+    vus.forEach(x => { const w = ventSpot(x.s, 'sol'); x.t = forceThermique(x.s, x.c, w && w[0]); sitesCiel.push({lon: x.s.lon, lat: x.s.lat, alt: x.s.altitude || 0, t: x.t, chute: x.c.chute, neige: x.c.neige, nom: x.s.nom, direct: false}); });
+    carte.getSource('neige-sol')?.setData({type: 'FeatureCollection', features: sitesCiel.filter(x => x.neige >= 3).map(x => ({type: 'Feature', properties: {cm: Math.min(150, x.neige)}, geometry: {type: 'Point', coordinates: [x.lon, x.lat]}}))});
+    if (!air) return; const iso = vus.map(x => x.c.iso0).filter(x => x != null).sort((a, b) => a - b), blancs = vus.filter(x => x.c.neige >= 3), tombe = vus.filter(x => x.c.chute >= .2), forts = vus.filter(x => x.t >= .45).sort((a, b) => b.t - a.t);
+    $('cielTxt').innerHTML = `❄️ Iso 0 °C ≈ <b>${iso.length ? Math.round(iso[Math.floor(iso.length / 2)] / 100) * 100 + ' m' : '?'}</b>` + (blancs.length ? ` · ${blancs.length} décos sous la neige` : ' · pas de neige au sol sur les décos de la vue') + (tombe.length ? `<br>🌨 Il neige sur ${tombe.length} déco${tombe.length > 1 ? 's' : ''}` : '')
+      + `<br>🔥 Thermiques : ${forts.length ? forts.length + ' décos actifs, le meilleur ' + sur(forts[0].s.nom) + ' (≈ +' + (.5 + 3 * forts[0].t).toFixed(1) + ' m/s)' : 'faibles ou absents à cette heure'}`; };
+  // ascendance convective w* = (g/T · épaisseur · flux de chaleur)^(1/3), avec le soleil et la couche limite prévus
+  function thermAir(x) { const h = +heureSel.value, s = x.h.shortwave_radiation?.[h], z = x.h.boundary_layer_height?.[h]; if (s == null || z == null) return null; const w = s < 100 ? 0 : Math.cbrt(9.81 / 285 * z * .35 * s / 1105) - .3; return {w: Math.max(0, w), plafond: x.alt + z, orage: 0}; }
+  const thermPointAvant = thermPoint, thermIdxAvant = thermIdx, thermEnAvant = thermEn, SANS = 1e6;
+  thermIdx = () => { const k = thermIdxAvant(); return k < 0 && air ? SANS : k; };
+  thermPoint = (k, idx) => idx === SANS ? null : thermPointAvant(k, idx);
+  thermEn = (lon, lat, idx) => { const p = idx === SANS ? null : thermEnAvant(lon, lat, idx); if (p || !air) return p; const x = lon / air.pas, y = lat / air.pas, i = Math.floor(x), j = Math.floor(y); let w = 0, pl = 0, sp = 0;
+    for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const q = pointAir(i + a, j + b), g = q && thermAir(q), k = (a ? x - i : 1 - x + i) * (b ? y - j : 1 - y + j); if (g && k > 0) { w += k * g.w; pl += k * g.plafond; sp += k; } } return sp ? {w: w / sp, plafond: pl / sp} : null; };
+  const thermSudAvant = majThermSud;
+  majThermSud = () => { thermSudAvant(); if (!air) return; for (let i = air.i0; i <= air.i1; i++) for (let j = air.j0; j <= air.j1; j++) { const x = pointAir(i, j), g = x && thermAir(x); if (g) grilleTherm.push({lon: i * air.pas, lat: j * air.pas, ...g}); }
+    const l = grilleTherm.filter(p => p.lon >= air.i0 * air.pas && p.lon <= air.i1 * air.pas && p.lat >= air.j0 * air.pas && p.lat <= air.j1 * air.pas), m = l.reduce((a, p) => !a || p.w > a.w ? p : a, null);
+    if (air.pas <= .8) carte.getSource('thermiques-sud')?.setData({type: 'FeatureCollection', features: grilleTherm.filter(p => p.w >= .3).map(p => ({type: 'Feature', properties: {w: p.w}, geometry: {type: 'Point', coordinates: [p.lon, p.lat]}}))});
+    $('thermSudTxt').innerHTML = !m || m.w < .6 ? '🔥 Pas de thermique exploitable à cette heure dans la vue.' : `🔥 Dans la vue : le plus fort <b style="color:${couleurTherm(m.w)}">≈ +${m.w.toFixed(1)} m/s</b>, plafond ≈ ${Math.round(m.plafond / 100) * 100} m`; };
+  function ficheAir(p) { const s = jumeau(p) || p; if (heureSpot(s) < 0) return ''; const f = w => w ? `<b style="color:${couleurVent(w[0])}">${w[0]} km/h</b> ${flecheVent(w[1], couleurVent(w[0]))} du ${dir8(w[1])}` : null, l = [['Déco', 'sol'], ['1 500 m', '1500'], ['2 000 m', '2000'], ['3 000 m', '3000']].map(([n, k]) => [n, f(ventSpot(s, k))]).filter(x => x[1]);
+    let h = `<div class="ligne">🧭 Vent prévu ${jourSel.value === aujourdhui ? 'à' : 'le ' + jourSel.options[jourSel.selectedIndex].textContent + ' à'} ${heureSel.value} h <span class="petit">(ton heure)</span><br>` + l.map(([n, x]) => `<span class="petit">${n}</span> ${x}`).join('<br>') + '</div>';
+    const c = cielSpot(s); if (c) { const w = ventSpot(s, 'sol'), t = forceThermique(s, c, w && w[0]); h += `<div class="ligne">❄️ Neige au sol ${c.neige ? c.neige + ' cm' : 'non'}${c.chute >= .2 ? ' · il neige (' + c.chute.toFixed(1) + ' cm/h)' : ''} · iso 0 °C ${c.iso0 != null ? c.iso0 + ' m' : '?'}${c.temp != null ? ' · ' + c.temp + ' °C' : ''}<br>🔥 Thermique ${t >= .45 ? '<span class="ok">bon</span>' : t >= .15 ? '<span class="juste">faible</span>' : '<span class="non">absent</span>'}${t >= .15 ? ' (≈ +' + (.5 + 3 * t).toFixed(1) + ' m/s, plafond ≈ ' + Math.round(((p.altitude || 0) + (c.couche || 0)) / 50) * 50 + ' m)' : ''}</div>`; }
+    return h; }
+  [niveauSel, heureSel, jourSel].forEach(e => e.addEventListener(e === heureSel ? 'input' : 'change', () => { if (decoActif !== null && POINTS[decoActif].monde) ecrireFiche(); }));
+
   // ============================================================ mise en place
   function installer() {
     carte.addSource('balises-monde', {type: 'geojson', data: {type: 'FeatureCollection', features: []}, attribution: 'vent : NOAA, services météo nationaux, winds.mobi, Pioupiou · sites : ParaglidingEarth CC BY-SA 3.0, © OpenStreetMap ODbL'});
@@ -379,6 +482,10 @@
     const loin = () => document.body.classList.toggle('monde-loin', carte.getZoom() < 6.5); carte.on('zoom', loin); loin();
     COUCHES_CARTE.balises.push('balises-monde'); majCouches(); dessinerPuces(); majFinesseVue();
     const b = document.createElement('button'); b.id = 'vueMonde'; b.textContent = '🌍 Monde'; b.title = 'Tous les spots du monde'; b.onclick = () => { if (window.panneauBaisser) window.panneauBaisser(); carte.flyTo({center: [12, 30], zoom: 1.7, pitch: 0, bearing: 0, duration: 2500}); }; $('vue').after(b);
+    carte.on('styleimagemissing', e => { const m = /^kmh\|(\d+)$/.exec(e.id); if (m && !carte.hasImage(e.id)) carte.addImage(e.id, imageTexte(m[1], 'km/h'), {pixelRatio: 2}); });
+    carte.addLayer({id: 'vents-force', type: 'symbol', source: 'vents', layout: {'icon-image': ['concat', 'kmh|', ['to-string', ['get', 'vitesse']]], 'icon-anchor': 'top', 'icon-offset': [0, 22], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, .8, 10, 1], 'icon-padding': 6}});
+    if (carte.getLayer('neige-sol')) carte.setLayerZoomRange('neige-sol', 5, 24);
+    planifierAir(0); setInterval(() => planifierAir(0), 1800000);
     lireMonde(); setInterval(lireMonde, 300000); setTimeout(chargerMonde, 1200);
   }
   if (carte.getLayer('cat-points')) installer(); else carte.once('style.load', () => setTimeout(installer, 0));

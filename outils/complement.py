@@ -21,6 +21,7 @@ AILLEURS = [
     ("if (i === decoActif && comparaison", "if (p === choisi && comparaison", 1),
     ("p.modeles = lireModeles(comparaison.minutely_15, true);\n      majMarqueurDeco(i);", "p.modeles = lireModeles(comparaison.minutely_15, true);\n      majMarqueurDeco(POINTS.indexOf(p));", 1),
     ("const nuit = () => !jourNotes && CAT.filter(", "let nuitA = -1e9, nuitV = false; const nuit = () => { if (jourNotes) return false; if (performance.now() - nuitA > 2000) { nuitA = performance.now(); nuitV = nuitLue(); } return nuitV; }, nuitLue = () => CAT.filter(", 1),
+    ("const az = (180 + (+heureSel.value - 13) * 15) * Math.PI / 180, cand", "const az = (window.azimutSoleil ? azimutSoleil((O + E) / 2, latM) : 180 + (+heureSel.value - 13) * 15) * Math.PI / 180, cand", 1),
 ]
 
 
