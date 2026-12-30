@@ -25,6 +25,17 @@ AILLEURS = [
     ("const nuit = () => !jourNotes && CAT.filter(", "let nuitA = -1e9, nuitV = false; const nuit = () => { if (jourNotes) return false; if (performance.now() - nuitA > 2000) { nuitA = performance.now(); nuitV = nuitLue(); } return nuitV; }, nuitLue = () => CAT.filter(", 1),
     ("const az = (180 + (+heureSel.value - 13) * 15) * Math.PI / 180, cand", "const az = (window.azimutSoleil ? azimutSoleil((O + E) / 2, latM) : 180 + (+heureSel.value - 13) * 15) * Math.PI / 180, cand", 1),
     ("Math.max(vitesse, 6) / vitesse", "Math.max(vitesse, 11) / vitesse", 1),
+    # mode léger des téléphones
+    ("const carte = new maplibregl.Map({container:'carte',", "// téléphones : réglages légers ; si la page s'est fermée toute seule juste avant (mémoire), on repart sans vent animé\nwindow.leger = matchMedia('(max-width: 760px), (pointer: coarse)').matches; window.secours = false;\nif (window.leger && top === self) try { const S = sessionStorage, t = +S.getItem('sfl_ouvert') || 0; if (t && Date.now() - t < 20000) { S.setItem('sfl_secours', '1'); window.plantage = true; } window.secours = S.getItem('sfl_secours') === '1';\n  const battre = () => { try { document.hidden ? S.removeItem('sfl_ouvert') : S.setItem('sfl_ouvert', Date.now()); } catch (e) {} }; battre(); setInterval(battre, 4000); document.addEventListener('visibilitychange', battre); addEventListener('pagehide', () => { try { S.removeItem('sfl_ouvert'); } catch (e) {} }); } catch (e) {}\nconst carte = new maplibregl.Map({container:'carte',", 1),
+    ('maxTileCacheSize: 600', 'maxTileCacheSize: window.leger ? (window.secours ? 15 : 40) : 600', 1),
+    ('voirParticules = true, enMouvement = false', 'voirParticules = !window.secours, enMouvement = false', 1),
+    ('if (ecoule < 15) return;', 'if (ecoule < (window.leger ? 30 : 15)) return;', 1),
+    ('if (ips < 32)', 'if (ips < (window.leger ? 20 : 32))', 1),
+    ('else if (ips > 45)', 'else if (ips > (window.leger ? 26 : 45))', 1),
+    ('|| INTENSITES.spectacle;', '|| INTENSITES.spectacle; if (window.leger) Object.values(INTENSITES).forEach(x => Object.assign(x, {n: x.n * 1.4, max: x.max * .4 | 0, queue: Math.min(x.queue, 11), halo: false}));', 1),
+    ('  return tuilesRelief.get(cle);\n', '  const lu = tuilesRelief.get(cle); if (window.leger && tuilesRelief.size > 90) [...tuilesRelief.keys()].slice(0, 40).forEach(c => tuilesRelief.delete(c));\n  return lu;\n', 1),
+    ("JSON.parse(localStorage.getItem('sfl_filtres') || '{}')", '(window.secours ? {therm: false, neige: false, finesse: false} : JSON.parse(localStorage.getItem(\'sfl_filtres\') || (window.leger ? \'{"therm":false,"neige":false,"finesse":false}\' : \'{}\')))', 1),
+    ('    carte.flyTo({...vue, duration:2600, essential:true});', '    if (window.leger && distance([carte.getCenter().lng, carte.getCenter().lat], [p.lon, p.lat]) > 40000) setTimeout(() => carte.jumpTo(vue)); else carte.flyTo({...vue, duration:2600, essential:true});', 1),
 ]
 
 

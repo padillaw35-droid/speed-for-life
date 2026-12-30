@@ -565,8 +565,12 @@ function suiteCaches() {                             // une seule lecture de la 
   try { for (const m of file) if (m._map && m._pos) opaciteMapLibre.call(m, true); } finally { if (T) delete T.depthAtPoint; }
 }
 const IGN = c => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${c}&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png`;
+// téléphones : réglages légers ; si la page s'est fermée toute seule juste avant (mémoire), on repart sans vent animé
+window.leger = matchMedia('(max-width: 760px), (pointer: coarse)').matches; window.secours = false;
+if (window.leger && top === self) try { const S = sessionStorage, t = +S.getItem('sfl_ouvert') || 0; if (t && Date.now() - t < 20000) { S.setItem('sfl_secours', '1'); window.plantage = true; } window.secours = S.getItem('sfl_secours') === '1';
+  const battre = () => { try { document.hidden ? S.removeItem('sfl_ouvert') : S.setItem('sfl_ouvert', Date.now()); } catch (e) {} }; battre(); setInterval(battre, 4000); document.addEventListener('visibilitychange', battre); addEventListener('pagehide', () => { try { S.removeItem('sfl_ouvert'); } catch (e) {} }); } catch (e) {}
 const carte = new maplibregl.Map({container:'carte', center:[-0.6, 43.03], zoom:9, pitch:50, bearing:0, maxPitch:75,
-  pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0, maxTileCacheSize: 600,
+  pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0, maxTileCacheSize: window.leger ? (window.secours ? 15 : 40) : 600,
   refreshExpiredTiles: false, attributionControl: {compact: true},
   style:{version:8,
     sources:{
@@ -792,7 +796,7 @@ function choisir(i, voler=true, dire=false) {
     const vue = {center:[p.lon, p.lat], zoom: p.inconnu ? 12.6 : 13.2, pitch: !MODES[mode][1] ? 0 : p.inconnu ? 45 : 62,
                  bearing: p.inconnu ? 0 : (cap + 180) % 360, padding: document.body.classList.contains('mobile') ? {left:10, top:100, right:10, bottom:120} : {left: document.body.classList.contains('sans-panneau') ? 40 : 320, top:40, right:40, bottom:40}};
     carte.stop();
-    carte.flyTo({...vue, duration:2600, essential:true});
+    if (window.leger && distance([carte.getCenter().lng, carte.getCenter().lat], [p.lon, p.lat]) > 40000) setTimeout(() => carte.jumpTo(vue)); else carte.flyTo({...vue, duration:2600, essential:true});
     carte.once('moveend', () => {
       const c = carte.getCenter();
       if (Math.abs(c.lng - p.lon) > 0.005 || Math.abs(c.lat - p.lat) > 0.005 || Math.abs(carte.getZoom() - vue.zoom) > 0.3)
@@ -1639,13 +1643,13 @@ function majVents() {
 const toile = document.createElement('canvas'); toile.id = 'particules';
 document.getElementById('carte').appendChild(toile);
 const ctx = toile.getContext('2d');
-let particules = [], voirParticules = true, enMouvement = false;
+let particules = [], voirParticules = !window.secours, enMouvement = false;
 // Intensité des effets : densité, épaisseur, traînée et halo lumineux
 const INTENSITES = {normal: {n: 2400, max: 420, queue: 10, epais: 1.1, halo: false, vitesse: 1},
                     fort: {n: 1500, max: 800, queue: 14, epais: 1.4, halo: true, vitesse: 1.2},
                     tempete: {n: 1150, max: 1050, queue: 16, epais: 1.6, halo: true, vitesse: 1.4},
                     spectacle: {n: 950, max: 1250, queue: 18, epais: 1.8, halo: true, vitesse: 1.55}};
-let intensite = INTENSITES[localStorage.getItem('sfl_effets_vent') || 'spectacle'] || INTENSITES.spectacle;
+let intensite = INTENSITES[localStorage.getItem('sfl_effets_vent') || 'spectacle'] || INTENSITES.spectacle; if (window.leger) Object.values(INTENSITES).forEach(x => Object.assign(x, {n: x.n * 1.4, max: x.max * .4 | 0, queue: Math.min(x.queue, 11), halo: false}));
 function dimensionner() {
   const r = Math.min(window.devicePixelRatio || 1, 1.5), c = carte.getCanvas();
   toile.width = c.clientWidth * r; toile.height = c.clientHeight * r;
@@ -1718,7 +1722,7 @@ function mesurerFluidite(t) {
   derniereImage = t;
   if (++imagesVues < 90) return;
   const ips = imagesVues * 1000 / (t - debutMesure), avant = qualite; imagesVues = 0; debutMesure = t;
-  if (ips < 32) qualite = Math.max(0.3, qualite * 0.75); else if (ips > 45) qualite = Math.min(1, qualite * 1.1);
+  if (ips < (window.leger ? 20 : 32)) qualite = Math.max(0.3, qualite * 0.75); else if (ips > (window.leger ? 26 : 45)) qualite = Math.min(1, qualite * 1.1);
   const voulu = Math.round(particules.length * qualite / avant);
   if (voulu < particules.length) particules.length = voulu; else while (particules.length < voulu) particules.push(nouvelle({}));
 }
@@ -1726,7 +1730,7 @@ let imageVent = 0;
 function animer(t = 0) {
   requestAnimationFrame(animer);
   if (enMouvement) return;
-  const ecoule = t - imageVent; if (ecoule < 15) return;
+  const ecoule = t - imageVent; if (ecoule < (window.leger ? 30 : 15)) return;
   imageVent = t; const pasTemps = Math.min(3, ecoule / 16.7);
   if (t) mesurerFluidite(t);
   ctx.clearRect(0, 0, toile.width, toile.height);
@@ -1817,7 +1821,8 @@ function tuileRelief(z, x, y) {
     const g = cv.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
     return g.getImageData(0, 0, 256, 256).data;
   })().catch(e => { tuilesRelief.delete(cle); return null; }));
-  return tuilesRelief.get(cle);
+  const lu = tuilesRelief.get(cle); if (window.leger && tuilesRelief.size > 90) [...tuilesRelief.keys()].slice(0, 40).forEach(c => tuilesRelief.delete(c));
+  return lu;
 }
 async function altitudes(points, z = 13) {
   const n = 2 ** z;
@@ -2420,7 +2425,7 @@ const FILTRES = {
   radar: {lire: () => document.getElementById('voirRadar').checked,
           mettre: v => { const c = document.getElementById('voirRadar'); if (c.checked !== v) { c.checked = v; c.dispatchEvent(new Event('change')); } }}};
 function synchroFiltres() { document.querySelectorAll('#barreFiltres button').forEach(b => b.classList.toggle('actif', FILTRES[b.dataset.filtre].lire())); }
-const filtresGardes = JSON.parse(localStorage.getItem('sfl_filtres') || '{}');
+const filtresGardes = (window.secours ? {therm: false, neige: false, finesse: false} : JSON.parse(localStorage.getItem('sfl_filtres') || (window.leger ? '{"therm":false,"neige":false,"finesse":false}' : '{}')));
 setTimeout(() => { Object.entries(filtresGardes).forEach(([f, v]) => FILTRES[f] && FILTRES[f].mettre(!!v)); synchroFiltres(); });   // après tout le script
 document.querySelectorAll('#barreFiltres button').forEach(b => b.onclick = () => {
   const f = b.dataset.filtre, v = !FILTRES[f].lire(); FILTRES[f].mettre(v);
@@ -3690,5 +3695,5 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tourner(); balises(); verifierFraicheur(); } });
 })();
 </script>
-<script src="monde.js?v=e621b8cd"></script>
+<script src="monde.js?v=52ab6bb1"></script>
 </body></html>

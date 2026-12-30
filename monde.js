@@ -15,7 +15,7 @@ if (DIRECT_VOL && location.hostname === 'padillaw35-droid.github.io') (() => {
   const jour = new Date().toDateString(); let vus = {}; try { vus = JSON.parse(localStorage.getItem('sfl_vus') || '{}'); } catch (e) {} if (vus.jour !== jour) vus = {jour, l: []};
   const noter = k => { if (vus.l.includes(k) || vus.l.length > 200) return; vus.l.push(k); try { localStorage.setItem('sfl_vus', JSON.stringify(vus)); } catch (e) {} envoyer(k); };
   let dernier = null; setInterval(() => { if (decoActif === null || decoActif === dernier) return; dernier = decoActif; const p = POINTS[dernier]; if (p && p.nom) noter('spot:' + p.nom.replace(/[<>]/g, '').slice(0, 80)); }, 2500);
-  const B = {voileGarder: 'voile', ouvrirRecherche: 'recherche', voirFiche: 'fiche', suivreRando: 'suivi', partageRando: 'partage', ajouterSpot: 'ajouter', ajouterSpot2: 'ajouter', ajouterSpot3: 'ajouter'};
+  const B = {voileGarder: 'voile', ouvrirRecherche: 'recherche', voirFiche: 'fiche', suivreRando: 'suivi', partageRando: 'partage', ajouterSpot: 'ajouter', ajouterSpot2: 'ajouter', ajouterSpot3: 'ajouter'}; if (window.plantage) envoyer('bouton:plantage');
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, input'); if (!b) return; const f = b.dataset.filtre, o = b.getAttribute('onclick') || ''; if (f) noter('filtre:' + f); else if (B[b.id]) noter('bouton:' + B[b.id]); else if (o.startsWith('marcheEtVol')) noter('bouton:circuit'); else if (o.startsWith('gpxCircuit')) noter('bouton:gpx'); }, true);
   const present = () => { if (!document.hidden) envoyer('present'); }; present(); setInterval(present, 300000);
 })();
@@ -402,7 +402,13 @@ if (DIRECT_VOL && location.hostname === 'padillaw35-droid.github.io') (() => {
       <span class="petit">Source du site : ${sur(p.origine || 'OpenStreetMap')} (OpenStreetMap © contributeurs, ODbL ; ParaglidingEarth, CC BY-SA 3.0). Météo Open-Meteo.</span></details>`;
   }
   const ficheAvantMonde = ficheHTML;
-  ficheHTML = p => p.monde ? ficheMonde(p) : ficheAvantMonde(p).replace(/(<details>)(?![\s\S]*<details>)/, () => ficheBalises(p) + ficheCircuit(p) + '<details>');
+  const sansNote = p => p.inconnu ? '<div class="ligne" style="border-left:3px solid #ffb83c;padding-left:6px">❔ <b>Pas de note ici</b><br><span class="petit">L\'emplacement exact ou l\'orientation de ce déco n\'est pas confirmé. Le vent affiché est juste, mais vérifie le déco sur place. Tu le connais ? Touche ➕ Ajouter pour le placer.</span></div>' : '';
+  // clavier de l'iPhone : en se fermant il peut laisser la page décalée
+  $('rChamp').addEventListener('blur', () => setTimeout(() => { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; }, 120));
+  if (window.plantage) { const a = document.createElement('div'); a.style.cssText = 'position:fixed;z-index:60;left:12px;right:12px;top:30%;background:#06203a;color:#fff;border:2px solid #ffb83c;border-radius:14px;padding:14px;font-size:15px;line-height:1.4';
+    a.innerHTML = '<b>La carte s\'était fermée toute seule.</b><br>Je l\'ai rouverte en version légère, sans le vent animé. Les flèches et les notes sont toujours là.<br><button style="margin-top:9px;padding:9px 14px">D\'accord</button> <button style="margin-top:9px;padding:9px 14px">Remettre le vent animé</button>';
+    const [ok, remettre] = a.querySelectorAll('button'); ok.onclick = () => a.remove(); remettre.onclick = () => { try { sessionStorage.removeItem('sfl_secours'); } catch (e) {} voirParticules = true; a.remove(); }; document.body.append(a); }
+  ficheHTML = p => p.monde ? ficheMonde(p) : ficheAvantMonde(p).replace(/(<details>)(?![\s\S]*<details>)/, () => ficheBalises(p) + ficheCircuit(p) + '<details>').replace(/(<div class="titre">[\s\S]*?<\/div>)/, x => x + sansNote(p));
 
   // ============================================================ 🌬 l'air du monde entier : flèches, force, courant animé, rose des vents, thermiques
   // Là où la carte n'a pas de vent (elle couvre le Sud et l'est de la France), une grille de prévisions Open-Meteo suit la vue : maille
