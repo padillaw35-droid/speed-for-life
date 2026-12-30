@@ -90,7 +90,7 @@
       arrivee = Math.round(alt0 - d / fe(cap) - (l.altitude || 0)); return {nom: l.nom, ok: d <= portees[Math.round(cap / (360 / RAYONS)) % RAYONS] + PAS_M && arrivee > 0, arrivee, besoin: d / Math.max(1, alt0 - (l.altitude || 0))}; });
     const maxi = Math.max(...portees), sens = portees.indexOf(maxi) * 360 / RAYONS;
     txt(`<div class="ligne">🟢 Portée depuis ${sur(p.court)} avec ta ${sur(voile.modele)} : jusqu'à <b>${(maxi / 1000).toFixed(1).replace('.', ',')} km</b> vers le ${dir8(sens)} (vent ${p.vent} km/h du ${dir8(p.direction)} compris)</div>`
-      + (poses.length ? '<div class="ligne">' + poses.map(x => `<span class="${x.ok ? 'ok' : 'non'}">${x.ok ? '✔' : '✘'} ${sur(x.nom)} : ${x.ok ? `arrivée avec ${x.arrivee} m de marge` : `il faut une finesse de ${x.besoin.toFixed(1).replace('.', ',')} sans vent`}</span>`).join('<br>') + '</div>' : '')
+      + (poses.length ? '<div class="ligne">' + poses.map(x => `<span class="${x.ok ? 'ok' : 'non'}">${x.ok ? '✔' : '✘'} ${sur(x.nom)} : ${x.ok ? `arrivée avec ${x.arrivee} m de marge` : x.besoin < voile.finesse * .95 ? 'relief ou vent contraire sur le trajet' : `il faut une finesse de ${x.besoin.toFixed(1).replace('.', ',')} sans vent`}</span>`).join('<br>') + '</div>' : '')
       + (p.pente ? `<div class="ligne">${p.pente >= voile.pente ? `<span class="ok">pente ${p.pente} % : adaptée</span>` : `<span class="juste">pente ${p.pente} % : juste pour ${voile.charge} kg/m²</span>`}</div>` : ''));
   };
   majVoile(finesseManuelle);
@@ -227,11 +227,27 @@
   function chargerTerrain(p) {
     const cle = p.lat.toFixed(4) + ',' + p.lon.toFixed(4); p.cleTerrain = cle; if (terrains.has(cle)) { const t = terrains.get(cle); if (t.pret) { p.terrain = t; if (actif(p)) ecrireFiche(); } return; }
     const t = {pret: false}; terrains.set(cle, t);
-    fileTerrain = fileTerrain.then(async () => { if (!actif(p)) { terrains.delete(cle); return; } try { await lireTerrain(p, t); t.pret = true; p.terrain = t; } catch (e) { terrains.delete(cle); p.terrainErreur = true; console.log('terrain :', e.message); } if (actif(p)) { ecrireFiche(); surligner(decoActif); } });
+    fileTerrain = fileTerrain.then(async () => { if (!actif(p)) { terrains.delete(cle); return; } try { await lireTerrain(p, t); t.pret = true; p.terrain = t; tracesSentiers(p, t); } catch (e) { terrains.delete(cle); p.terrainErreur = true; console.log('terrain :', e.message); } if (actif(p)) { ecrireFiche(); surligner(decoActif); } });
   }
+  // Accès préparé chaque semaine par le site (outils/acces_monde.py) : fiche immédiate, sans dépendre des serveurs Overpass
+  const accesFichiers = {};
+  async function accesPrepare(p) {
+    const f = p.monde ? p.pays : 'ici', cle = p.monde || p.lat.toFixed(4) + ',' + p.lon.toFixed(4);
+    try { const d = (await (accesFichiers[f] = accesFichiers[f] || obtenir(`monde/acces-${f}.json?${new Date().toISOString().slice(0, 10)}`)))[cle]; if (!d) return null;
+      const pt = ([lat, lon], tags) => ({type: 'node', lat, lon, tags}), tr = ([id, , , c], tags) => ({type: 'way', id, tags, geometry: c.map(([lon, lat]) => ({lat, lon}))});
+      return [...(d.p || []).map(x => pt(x, {amenity: 'parking', name: x[2], fee: ['no', 'yes', ''][x[3]], capacity: x[4]})), ...(d.a || []).map(x => pt(x, x[2] === 'shelter' ? {amenity: 'shelter', name: x[3]} : {tourism: x[2], name: x[3]})),
+        ...Array.from({length: d.s || 0}, () => ({type: 'node', tags: {natural: 'spring'}})), ...(d.r || []).map(x => ({type: 'relation', tags: {ref: x[0], name: x[1], network: x[2] ? 'nwn' : 'lwn'}})), ...(d.l || []).map(x => tr(x, {aerialway: x[1], name: x[2]})),
+        ...(d.o || []).map(x => tr(x, x[1] === 'cable' ? {aerialway: 'goods'} : {power: x[1] === 'ht' ? 'line' : 'minor_line', voltage: x[2]})), ...(d.m || []).map(x => pt(x, x[2] === 'eolienne' ? {'generator:source': 'wind', height: x[3]} : {man_made: 'mast', height: x[3]}))];
+    } catch (e) { delete accesFichiers[f]; return null; }
+  }
+  async function tracesSentiers(p, t) {                // le dessin des sentiers balisés arrive ensuite, quand Overpass répond
+    if (!p.monde || !t.sentiers.length || t.sentiers.some(s => s.lignes.length)) return; const d = .02;
+    try { const e = await overpass(`[out:json][timeout:30];relation[route~"^(hiking|foot)$"](around:1200,${p.lat},${p.lon});out geom(${p.lat - d},${p.lon - d * 1.4},${p.lat + d},${p.lon + d * 1.4});`);
+      await poserSentiers(e.map(x => ({ref: sur(x.tags.ref || ''), nom: sur(x.tags.name || x.tags.ref || 'sentier'), type: /^[in]wn$/.test(x.tags.network) ? 'GR' : 'PR', lignes: (x.members || []).filter(m => m.geometry).map(m => m.geometry.filter(Boolean).map(q => [q.lon, q.lat])).filter(l => l.length > 1)})));
+    } catch (e) { console.log('dessin des sentiers :', e.message); } }
   async function lireTerrain(p, t) {
     const a = r => `(around:${r},${p.lat},${p.lon})`, d = .02, bb = `${p.lat - d},${p.lon - d * 1.4},${p.lat + d},${p.lon + d * 1.4}`;
-    const e = await overpass(`[out:json][timeout:40];(nwr[amenity=parking][access!~"^(private|no|customers)$"]${a(5000)};nwr[tourism~"^(alpine_hut|wilderness_hut|camp_site)$"]${a(5000)};nwr[amenity=shelter][shelter_type!~"public_transport|picnic_shelter|sun_shelter"]${a(5000)};node[natural=spring]${a(1500)};);out center tags qt 260;`
+    const pret = await accesPrepare(p), e = pret || await overpass(`[out:json][timeout:40];(nwr[amenity=parking][access!~"^(private|no|customers)$"]${a(5000)};nwr[tourism~"^(alpine_hut|wilderness_hut|camp_site)$"]${a(5000)};nwr[amenity=shelter][shelter_type!~"public_transport|picnic_shelter|sun_shelter"]${a(5000)};node[natural=spring]${a(1500)};);out center tags qt 260;`
       + (p.monde ? `way[aerialway~"^(cable_car|gondola|mixed_lift|chair_lift|drag_lift|t-bar|platter|j-bar)$"]${a(3500)}->.l;.l out geom tags;(way[power~"^(line|minor_line|cable)$"][location!~"underground"]${a(1500)};way[aerialway~"^(goods|zip_line)$"]${a(1500)};way[communication=line]${a(1500)};)->.o;.o out geom tags 150;node[man_made~"^(mast|tower|communications_tower)$"]${a(1500)};out tags center 40;node["generator:source"=wind]${a(1500)};out tags center 40;relation[route~"^(hiking|foot)$"]${a(1200)}->.r;.r out geom(${bb});` : ''));
     const lieu = x => ({lat: x.lat ?? x.center?.lat, lon: x.lon ?? x.center?.lon}), D = x => distance([p.lon, p.lat], [x.lon, x.lat]);
     t.parkings = []; t.abris = []; t.sources = 0; const lignes = []; t.sentiers = [];
@@ -244,7 +260,7 @@
       else if (l.lat && p.monde) OBST.points.push({t: g['generator:source'] ? 'eolienne' : 'mat', h: g.height || null, ...l}); }
     t.parkings.sort((x, y) => x.d - y.d); t.abris.sort((x, y) => x.d - y.d);
     const altAbris = await altitudes(t.abris.slice(0, 5).map(x => [x.lon, x.lat])); altAbris.forEach((z, i) => { t.abris[i].alt = z == null ? null : Math.round(z); });
-    if (p.monde) { await poserLignes(p, lignes); await poserSentiers(t.sentiers); }
+    if (p.monde) { await poserLignes(p, lignes); await poserSentiers(t.sentiers.filter(s => s.lignes.length)); }
     if (!p.acces) await trouverAcces(p, t);
   }
   const LIFTS = {cable_car: 'téléphérique', gondola: 'télécabine', mixed_lift: 'télémix', chair_lift: 'télésiège'};
