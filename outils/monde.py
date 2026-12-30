@@ -24,8 +24,12 @@ SORTIE = RACINE / "monde"
 AGENT = {"User-Agent": "speed-for-life/1.0 (carte de vol libre ; https://github.com/padillaw35-droid/speed-for-life)"}
 DIRS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"]
 PENTE, DENIVELE = 30, 250
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
-PGE = "https://www.paraglidingearth.com/api/geojson/getCountrySites.php"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+PGE = ["https://paragliding.earth/api/geojson/getCountrySites.php", "https://www.paraglidingearth.com/api/geojson/getCountrySites.php"]
+# Copie publique du catalogue ParaglidingEarth (mise à jour chaque semaine) : seules ses lignes venant uniquement de ParaglidingEarth sont lues,
+# les autres guides qu'elle contient (DHV, ANSG) n'ayant pas de licence libre
+PGE_COPIE = "https://raw.githubusercontent.com/Kevin-McIsaac/paragliding_site_federation/main/sites/{}.json"
 # code ISO → nom français (pays où l'on vole)
 PAYS = dict(x.split(":") for x in (
     "ad:Andorre|ae:Émirats arabes unis|af:Afghanistan|al:Albanie|am:Arménie|ar:Argentine|at:Autriche|au:Australie|az:Azerbaïdjan|ba:Bosnie-Herzégovine|"
@@ -42,6 +46,9 @@ PAYS = dict(x.split(":") for x in (
     "sz:Eswatini|th:Thaïlande|tj:Tadjikistan|tm:Turkménistan|tn:Tunisie|tr:Turquie|tt:Trinité-et-Tobago|tw:Taïwan|tz:Tanzanie|ua:Ukraine|ug:Ouganda|"
     "us:États-Unis|uy:Uruguay|uz:Ouzbékistan|ve:Venezuela|vn:Viêt Nam|xk:Kosovo|ye:Yémen|za:Afrique du Sud|zm:Zambie|zw:Zimbabwe").split("|"))
 CITE = re.compile(r"speed[\s-]?(?:fly|rid|wing|glid)|mini[\s-]?(?:wing|voile|ala)|ground[\s-]?launch", re.I)
+# Lieux où le speed flying est documenté (steffen-hirzel.de, « Speedflying best spots ») : mot du nom, position, rayon de 9 km
+CONNUS = [("aiguille", 45.90, 6.89), ("planpraz", 45.94, 6.85), ("kronplatz|corones", 46.74, 11.96), ("baldo|malcesine", 45.76, 10.86), ("stoder", 47.46, 13.83),
+          ("schilt|murren", 46.56, 7.88), ("aurland|stegastein", 60.91, 7.21)]
 SEUL_SPEED = re.compile(r"speed[\s-]?(?:fly|rid|wing|glid)", re.I)
 INTERDIT = re.compile(r"(?:no|not?\s+allowed|forbidden|prohibited|interdit\w*|verboten|vietat\w*|prohibid\w*|banned)[^.\n]{0,40}speed[\s-]?(?:fly|rid|wing|glid)"
                       r"|speed[\s-]?(?:fly|rid|wing|glid)\w*[^.\n]{0,40}(?:not?\s+allowed|forbidden|prohibited|interdit\w*|verboten|vietat\w*|prohibid\w*|banned)", re.I)
@@ -85,15 +92,24 @@ def nombre(x, bas=-450, haut=8800):
 
 # ------------------------------------------------------------------ OpenStreetMap
 def osm():
-    q = ('[out:json][timeout:900];(nwr["sport"~"free_flying"];nwr["free_flying:site"];nwr["free_flying:takeoff"];nwr["free_flying:landing"];);out center tags;')
-    for serveur in OVERPASS:
-        try:
-            d = json.loads(lire(serveur, urllib.parse.urlencode({"data": q}).encode(), 960, 2))["elements"]
-            break
-        except Exception as e:
-            print("Overpass", serveur, type(e).__name__, e, flush=True)
-    else:
-        return [], []
+    # une question par étiquette, valeur exacte : le serveur répond en quelques secondes au lieu de fouiller tous les sports du monde
+    vus, manque = {}, []
+    for f in ('["free_flying:site"]', '["sport"="free_flying"]', '["free_flying:takeoff"]', '["free_flying:landing"]', '["free_flying:speedflying"]', '["sport"="paragliding"]'):
+        for serveur in OVERPASS * 2:
+            try:
+                r = json.loads(lire(serveur, urllib.parse.urlencode({"data": f"[out:json][timeout:240];nwr{f};out center tags;"}).encode(), 260, 1))
+                if "error" in str(r.get("remark", "")):
+                    raise OSError(r["remark"][:80])
+                vus.update({(e["type"], e["id"]): e for e in r["elements"]})
+                print("Overpass", f, len(r["elements"]), "par", serveur.split("/")[2], flush=True)
+                break
+            except Exception as e:
+                print("Overpass", f, serveur.split("/")[2], type(e).__name__, str(e)[:90], flush=True)
+                time.sleep(5)
+        else:
+            manque.append(f)
+        time.sleep(3)
+    d = list(vus.values())
     decos, poses = [], []
     for e in d:
         t, c = e.get("tags", {}), e.get("center", e)
@@ -123,17 +139,25 @@ def osm():
 
 # ------------------------------------------------------------------ ParaglidingEarth
 def pge():
-    decos, poses, erreurs = [], [], 0
+    decos, poses, erreurs, base_url = [], [], 0, None
+    for u in PGE:                                          # le service répond-il ? un petit pays suffit pour le savoir
+        try:
+            if json.loads(lire(f"{u}?iso=li&style=detailled", delai=40, essais=2)).get("features") is not None:
+                base_url = u
+                break
+        except Exception as e:
+            print("ParaglidingEarth", u.split("/")[2], type(e).__name__, str(e)[:80], flush=True)
+    if base_url is None:
+        return pge_copie()
     for iso in PAYS:
         try:
-            brut = lire(f"{PGE}?iso={iso}&style=detailled", delai=90, essais=3)
+            brut = lire(f"{base_url}?iso={iso}&style=detailled", delai=90, essais=3)
             traits = json.loads(brut).get("features") or []
         except Exception as e:
             erreurs += 1
             print("ParaglidingEarth", iso, type(e).__name__, str(e)[:80], flush=True)
-            if erreurs > 12 and not decos:
-                print("ParaglidingEarth injoignable : on continue sans.", flush=True)
-                break
+            if erreurs > 12 and len(decos) < 200:
+                return pge_copie()
             continue
         for f in traits:
             p, g = f.get("properties") or {}, (f.get("geometry") or {}).get("coordinates") or []
@@ -174,6 +198,31 @@ def pge():
                           "cite": bool(SEUL_SPEED.search(tout)), "poses": pose, "acces": propre(textes["going_there"], 320), "pk": pk, "pays": iso})
         time.sleep(1.2)
     print("ParaglidingEarth :", len(decos), "décos,", len(poses), "posés,", erreurs, "pays en erreur", flush=True)
+    return decos, poses
+
+
+def pge_copie():
+    """Service en panne : positions, altitudes et orientations du catalogue ParaglidingEarth, sans les textes."""
+    decos, poses = [], []
+    for iso in PAYS:
+        try:
+            l = json.loads(lire(PGE_COPIE.format(iso), essais=2))
+        except Exception:
+            continue
+        for s in l:
+            if set(s["sources"]) != {"pge"} or s.get("tow"):
+                continue
+            num = str(s["sources"]["pge"]).split("-")[0]
+            x = {"nom": propre(s["name"], 60), "lat": round(s["lat"], 5), "lon": round(s["lon"], 5), "alt": nombre(s.get("altitude")), "source": "ParaglidingEarth", "id": "p" + num}
+            if s.get("role") != "launch":
+                poses.append({**x, "id": x["id"] + "z"})
+                continue
+            if FERME.search(x["nom"] + "."):
+                continue
+            vents = sorted((s.get("wind") or {}).items(), key=lambda v: -v[1])
+            decos.append({**x, "orient": [k.replace("W", "O") for k, v in vents if v], "notes": "", "site": "", "lien": f"https://www.paraglidingearth.com/?site={num}", "officiel": False,
+                          "commune": "", "cite": bool(SEUL_SPEED.search(x["nom"])), "poses": [], "acces": "", "pk": None, "pays": iso})
+    print("ParaglidingEarth (copie publique) :", len(decos), "décos,", len(poses), "posés", flush=True)
     return decos, poses
 
 
@@ -265,7 +314,7 @@ def principal():
     debut = time.time()
     a, pa = osm()
     b, pb = pge()
-    if len(a) + len(b) < 1500:
+    if len(a) + len(b) < 1500 or not a:
         sys.exit("Trop peu de sites reçus : l'ancienne liste est gardée.")
     existants, garde, grille = Grille(deja_sur_la_carte()), [], Grille([])
     for s in b + a:                                        # la fiche la plus complète d'abord ; un même déco vu deux fois est réuni
@@ -289,6 +338,8 @@ def principal():
             list(fils.map(analyser, par_tuile[i:i + 600]))
         _tuiles.clear()
         print(f"relief {min(i + 600, len(par_tuile))}/{len(par_tuile)} ({time.time() - debut:.0f} s)", flush=True)
+    for s in garde:
+        s["cite"] = s["cite"] or any(re.search(mot, simple(s["nom"])) and dist(s["lat"], s["lon"], la, lo) < 9000 for mot, la, lo in CONNUS)
     speed = [s for s in garde if s.get("pente") is not None and (s["cite"] or s["pente"] >= PENTE and s["deniv"] >= DENIVELE)]
     gp, sites = Grille(pa + pb), Grille([x for x in garde if x["pays"]], .5)
     for s in speed:

@@ -18,14 +18,16 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q pillow
       - run: python3 -u outils/monde.py
+      - run: python3 -u outils/balises_monde.py || true
       - name: Publier la liste
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp -r monde /tmp/monde
+          cp -r monde /tmp/monde; [ -f balises-monde.json ] && cp balises-monde.json /tmp/
           for essai in 1 2 3 4 5 6; do
             git fetch -q --depth 2 origin main && git reset -q --hard FETCH_HEAD
             rm -rf monde && cp -r /tmp/monde monde && git add -A monde
+            [ -f balises-monde.json ] || cp /tmp/balises-monde.json . 2>/dev/null; git add balises-monde.json 2>/dev/null || true
             git diff --cached --quiet && exit 0
             git commit -q -m "Spots du monde" && git push -q origin HEAD:main && exit 0
             sleep 7
