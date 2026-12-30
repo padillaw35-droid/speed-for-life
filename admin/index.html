@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>speed4life admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060b14">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://server.arcgisonline.com; connect-src https://ubwqyophrtgkfzymowjs.supabase.co https://server.arcgisonline.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" href="icone-32.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="s4l admin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+  :root { --fond:#060b14; --carte:#0f1a2e; --bord:#24344f; --texte:#eaf2ff; --pale:#9fb2cd; --or:#ffb43a; --vert:#3dff8a }
+  * { box-sizing:border-box } [hidden] { display:none !important }
+  body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.45 Inter, system-ui, sans-serif }
+  main { max-width:1080px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom)) }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px } h1 { font-size:22px; margin:0; flex:1; min-width:200px } h1 span { color:var(--or) } h2 { font-size:18px; margin:30px 0 12px }
+  button, input { font:inherit; border-radius:12px; border:1px solid var(--bord); background:var(--carte); color:var(--texte); padding:11px 15px } button { cursor:pointer } button.or { background:var(--or); color:#14100a; border:0; font-weight:800 } button:disabled { opacity:.55 }
+  input { width:100%; font-size:16px } :focus-visible { outline:2px solid var(--or); outline-offset:2px }
+  .boite { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:20px } #entree { max-width:460px; margin:8vh auto 0; display:grid; gap:13px } #entree h2 { margin:0 } .pale { color:var(--pale); font-size:14px } p { margin:0 }
+  .chiffres { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:12px } .chiffres div { background:var(--carte); border:1px solid var(--bord); border-radius:16px; padding:15px } .chiffres b { display:block; font-size:30px; line-height:1.15; color:var(--or); font-variant-numeric:tabular-nums } .chiffres span { color:var(--pale); font-size:13.5px }
+  #barres { display:flex; align-items:flex-end; gap:3px; height:130px } #barres div { flex:1; min-width:0; background:#1b2a45; border-radius:4px 4px 0 0; position:relative } #barres div.plein { background:var(--or) } .axe { display:flex; justify-content:space-between; color:var(--pale); font-size:12.5px; margin-top:7px }
+  #liste { display:grid; gap:9px; margin-top:12px } .m { display:grid; grid-template-columns:46px minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1fr); gap:4px 14px; align-items:center; background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:12px }
+  .m .ph { width:46px; height:46px; border-radius:50%; background:#1b2a45 center/cover; display:grid; place-items:center; font-weight:800; color:var(--or) } .m b { overflow-wrap:anywhere } .m small { color:var(--pale); display:block; overflow-wrap:anywhere } .etat { font-size:12.5px; font-weight:700 } .ok { color:var(--vert) } .att { color:var(--or) }
+  @media (max-width:680px) { .m { grid-template-columns:46px minmax(0, 1fr) } .m > :nth-child(n+3) { grid-column:2 } }
+  #carte { height:min(58vh, 560px); border-radius:18px; overflow:hidden; border:1px solid var(--bord); background:#0b1424 } .maplibregl-popup-content { background:var(--carte); color:var(--texte); border-radius:12px; padding:12px 14px } .maplibregl-popup-tip { border-top-color:var(--carte) !important; border-bottom-color:var(--carte) !important }
+  .rep { display:flex; align-items:center; gap:5px; background:var(--carte); border:2px solid var(--or); border-radius:99px; padding:3px 10px 3px 6px; font-weight:800; font-size:13px; white-space:nowrap; cursor:pointer; color:var(--texte) } .rep.vol { border-color:var(--vert) } .rep.biv { border-color:#ffd166 } .rep.pt { border-color:#6fb7ff }
+  .fil { display:grid; gap:8px } .fil button { text-align:left; display:grid; grid-template-columns:30px 1fr auto; gap:10px; align-items:center; width:100%; padding:11px 13px } .fil b, .fil span { overflow-wrap:anywhere } .fil small { color:var(--pale) }
+  .tetes { display:flex; gap:10px; overflow:auto; margin:12px 0; scrollbar-width:none } .tetes span { flex:none; background:var(--carte); border:1px solid var(--bord); border-radius:99px; padding:8px 14px; font-size:14px } .tetes b { color:var(--or) }
+  #onglets { position:fixed; inset:auto 0 0; display:flex; background:rgba(10,17,31,.96); border-top:1px solid var(--bord); padding:7px 8px calc(7px + env(safe-area-inset-bottom)); z-index:9 } #onglets button { flex:1; border:0; background:none; font-size:12.5px; padding:7px 2px; color:var(--pale); display:grid; justify-items:center; gap:2px } #onglets i { font-style:normal; font-size:21px } #onglets .actif { color:var(--or); font-weight:800 }
+  .rang { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 12px; padding:9px 0; border-bottom:1px solid var(--bord) } .rang:last-child { border:0 } .rang b { color:var(--or) } .rang span { overflow-wrap:anywhere }
+</style>
+</head>
+<body><main>
+<section id="entree" class="boite" hidden>
+  <h2>🔒 Page réservée à l'administrateur</h2>
+  <p class="pale">Connecte-toi avec ton adresse e-mail. Tu reçois un lien, sans mot de passe.</p>
+  <form id="fEmail" style="display:grid;gap:11px"><input id="email" type="email" autocomplete="email" placeholder="ton@email.fr" aria-label="Adresse e-mail" required><button class="or" id="envoyer">📩 Recevoir mon lien</button></form>
+  <form id="fCode" style="display:grid;gap:11px"><p class="pale"><b>Dans l'application installée sur ton iPhone :</b> n'ouvre pas le lien. Garde le doigt dessus dans l'e-mail, touche « Copier le lien », reviens ici et colle-le.</p><input id="code" type="password" autocomplete="off" placeholder="Colle ici le lien reçu" aria-label="Lien ou code reçu"><button>✔ Entrer</button></form>
+  <p id="msg" class="pale" role="status"></p>
+</section>
+<section id="tableau" hidden>
+  <header><h1><span>speed4life</span> admin</h1><button id="actualiser" aria-label="Actualiser">↻</button><button id="sortir">Quitter</button></header>
+  <div data-vue="direct"><div class="tetes" id="tetes"></div><div id="carte"></div><p class="pale" style="margin-top:10px">🟢 vol · 🟠 rando · ⛺ bivouac · 📍 spot ajouté. On voit ici les positions que les pilotes ont choisi de partager.</p><h2>Pilotes en direct</h2><div class="fil" id="direct"></div></div>
+  <div data-vue="fil" hidden><h2>Dernières interactions</h2><div class="fil" id="fil"></div></div>
+  <div data-vue="membres" hidden><h2>Adhérents</h2><input id="cherche" type="search" placeholder="Chercher un pseudo ou une adresse…" aria-label="Chercher un adhérent"><div id="liste"></div></div>
+  <div data-vue="stats" hidden><div class="chiffres" id="chiffres"></div><h2>Visites des 30 derniers jours</h2><div class="boite"><div id="barres" role="img"></div><div class="axe" id="axe"></div><p class="pale" id="appareils" style="margin-top:10px"></p></div>
+    <h2>Spots les plus regardés, 7 jours</h2><div class="boite" id="topSpots"></div><h2>Boutons les plus utilisés, 7 jours</h2><div class="boite" id="topBoutons"></div><p class="pale" style="margin-top:10px">Ces chiffres sont anonymes : on sait ce qui est regardé, pas par qui.</p></div>
+  <p class="pale" id="maj" style="margin-top:22px"></p>
+  <nav id="onglets"><button data-o="direct" class="actif"><i>🗺</i>En direct</button><button data-o="fil"><i>⚡</i>Activité</button><button data-o="membres"><i>👥</i>Adhérents</button><button data-o="stats"><i>📊</i>Chiffres</button></nav>
+</section>
+</main>
+<script src="maplibre-gl-csp.js"></script>
+<script>
+const U = 'https://ubwqyophrtgkfzymowjs.supabase.co', CLE = 'sb_publishable_qkxcBxkFMY8cfA86dg5B5Q_6F-L2-B-', $ = id => document.getElementById(id);
+if (top !== self) { document.body.textContent = 'Affichage refusé.'; throw new Error('cadre'); }
+const lire = () => { try { return JSON.parse(localStorage.getItem('sfl_session') || 'null'); } catch (e) { return null; } }, garder = s => localStorage.setItem('sfl_session', JSON.stringify(s));
+const poster = (chemin, corps, jeton) => fetch(U + chemin, {method: 'POST', headers: {apikey: CLE, Authorization: 'Bearer ' + (jeton || CLE), 'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
+const dire = t => { $('msg').textContent = t; }, nb = n => Number(n || 0).toLocaleString('fr-FR'), s = n => n > 1 ? 's' : '';
+const el = (nom, texte, classe) => { const e = document.createElement(nom); if (texte != null) e.textContent = texte; if (classe) e.className = classe; return e; };
+const depuis = d => { if (!d) return 'jamais'; const m = Math.max(0, Math.round((Date.now() - Date.parse(d)) / 6e4)); return m < 2 ? 'à l\'instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : m < 43200 ? `il y a ${Math.round(m / 1440)} j` : 'le ' + new Date(d).toLocaleDateString('fr-FR'); };
+let D = null, L = null, carte = null, vues = {}, photos = {}, cadree = false;
+function entree(t) { $('tableau').hidden = true; $('entree').hidden = false; dire(t || ''); }
+async function jeton() { let x = lire(); if (!x || !x.jeton || !x.email) return null; if (x.expire > Date.now() + 60000) return x.jeton;
+  const r = await poster('/auth/v1/token?grant_type=refresh_token', {refresh_token: x.refresh}), j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) { if (r.status < 500 && r.status !== 429) localStorage.removeItem('sfl_session'); return null; }
+  garder({...x, jeton: j.access_token, refresh: j.refresh_token, expire: Date.now() + (j.expires_in || 3600) * 1000}); return j.access_token; }
+async function appeler(nom) { const t = await jeton(); if (!t) { entree(); return null; } const r = await poster('/rest/v1/rpc/' + nom, {}, t);
+  if (r.status === 401 || r.status === 403) { const x = lire(); D = L = null; entree(`Ce compte (${x && x.email || '?'}) n'a pas accès à cette application. Connecte-toi avec l'adresse de l'administrateur.`); return null; }
+  if (!r.ok) throw new Error('erreur ' + r.status); return r.json(); }
+async function charger(tout) { try { const l = await appeler('admin_direct'); if (!l) return; L = l; $('entree').hidden = true; $('tableau').hidden = false; enDirect();
+    if (tout || !D) { const d = await appeler('admin_tableau'); if (!d) return; D = d; dessiner(); }
+    $('maj').textContent = `Mis à jour à ${new Date().toLocaleTimeString('fr-FR')}. Actualisation toutes les 15 secondes.`;
+  } catch (e) { if (L) $('maj').textContent = '⚠ Actualisation impossible, nouvel essai dans 15 secondes.'; else entree('⚠ Connexion impossible pour le moment : ' + e.message); } }
+const FIL = {inscription: ['👤', 's\'est inscrit'], sortie: ['📒', 'a partagé une sortie'], video: ['🎬', 'a posté une vidéo'], spot: ['📍', 'a ajouté un spot'], bivouac: ['⛺', 'a posé un bivouac'], rejoint: ['✋', 'vient à un bivouac'], avis: ['💬', 'a donné son avis'], signalement: ['🚩', 'a signalé une vidéo']};
+const aller = (lon, lat, z = 12) => { onglet('direct'); if (carte && lon != null) { carte.flyTo({center: [lon, lat], zoom: z}); $('carte').scrollIntoView({behavior: 'smooth', block: 'center'}); } };
+function ligne(ico, qui, quoi, quand, clic) { const b = el('button'), d = el('span'), x = el('b', qui); b.type = 'button'; d.append(x, ' ' + quoi[0]); if (quoi[1]) d.append(el('br'), el('small', quoi[1])); b.append(el('span', ico), d, el('small', depuis(quand))); if (clic) b.onclick = clic; else b.style.cursor = 'default'; return b; }
+const infos = p => [p.alt != null ? nb(Math.round(p.alt)) + ' m' : '', p.vitesse ? Math.round(p.vitesse) + ' km/h' : ''].filter(Boolean).join(' · ');
+function enDirect() {
+  const vol = L.direct.filter(p => p.activite === 'vol').length; $('tetes').textContent = ''; [[L.presents, `personne${s(L.presents)} sur la carte`], [vol, 'en vol'], [L.direct.length - vol, 'en rando'], [L.bivouacs.length, 'bivouac' + s(L.bivouacs.length)]].forEach(([n, t]) => { const x = el('span'); x.append(el('b', nb(n)), ' ' + t); $('tetes').append(x); });
+  $('direct').textContent = ''; if (!L.direct.length) $('direct').append(el('p', 'Personne ne partage sa position en ce moment.', 'pale')); L.direct.forEach(p => $('direct').append(ligne(p.activite === 'rando' ? '🥾' : '🪂', p.pseudo, [p.activite === 'rando' ? 'en rando' : 'en vol', infos(p)], p.maj, () => aller(p.lon, p.lat, 13))));
+  $('fil').textContent = ''; if (!L.fil.length) $('fil').append(el('p', 'Rien pour l\'instant.', 'pale'));
+  L.fil.forEach(f => { const [i, t] = FIL[f.t] || ['•', '']; $('fil').append(ligne(i, f.qui, [t, f.quoi], f.quand, f.lat == null ? null : async () => { aller(f.lon, f.lat); if (f.t === 'sortie') tracer(f.ref); })); }); surCarte(); }
+async function tracer(ref) { if (!/^[0-9a-f-]{36}$/.test(ref)) return; const r = await fetch(U + `/rest/v1/sorties?id=eq.${ref}&select=vol,marche`, {headers: {apikey: CLE}}), [x] = r.ok ? await r.json() : []; if (!x) return; vues.sortie = [x.vol, x.marche].filter(Array.isArray); lignes(); }
+const coords = l => (Array.isArray(l) ? l : []).filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map(q => [+q[1], +q[0]]);
+function lignes() { if (!carte || !carte.getSource('traces')) return; carte.getSource('traces').setData({type: 'FeatureCollection', features: [...L.direct.map(p => p.trace), ...(vues.sortie || [])].map(coords).filter(c => c.length > 1).map(c => ({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: c}}))}); }
+function surCarte() {
+  if (!carte) { try { maplibregl.setWorkerUrl('maplibre-gl-csp-worker.js'); const T = n => ({type: 'raster', tileSize: 256, maxzoom: 18, attribution: '© Esri', tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`]});
+      carte = new maplibregl.Map({container: 'carte', center: [2, 45], zoom: 4.4, attributionControl: {compact: true}, style: {version: 8, sources: {sat: T('World_Imagery'), noms: T('Reference/World_Boundaries_and_Places')}, layers: [{id: 'sat', type: 'raster', source: 'sat'}, {id: 'noms', type: 'raster', source: 'noms'}]}});
+      carte.addControl(new maplibregl.NavigationControl({showCompass: false})); carte.on('load', () => { carte.addSource('traces', {type: 'geojson', data: {type: 'FeatureCollection', features: []}}); carte.addLayer({id: 'traces', type: 'line', source: 'traces', paint: {'line-color': '#c77dff', 'line-width': 4}}); lignes(); }); vues.m = {};
+    } catch (e) { carte = null; $('carte').textContent = 'La carte ne peut pas s\'afficher sur cet appareil.'; return; } }
+  const la = {}, poser = (id, lon, lat, classe, ico, nom, detail) => { if (!isFinite(lon) || !isFinite(lat) || lon == null) return; la[id] = 1; const c = el('div'); c.append(el('b', nom), el('br'), el('small', detail));
+    if (vues.m[id]) { vues.m[id].setLngLat([lon, lat]).getPopup().setDOMContent(c); return; } const e = el('div', null, 'rep ' + classe); e.append(el('span', ico), el('span', classe === 'pt' ? '' : nom)); vues.m[id] = new maplibregl.Marker({element: e}).setLngLat([lon, lat]).setPopup(new maplibregl.Popup({offset: 18, closeButton: false}).setDOMContent(c)).addTo(carte); };
+  L.spots.forEach((p, i) => poser('s' + i + p.nom, p.lon, p.lat, 'pt', '📍', p.nom, `Spot ajouté par ${p.pseudo}, ${depuis(p.cree)}`)); L.bivouacs.forEach((p, i) => poser('b' + i + p.nom, p.lon, p.lat, 'biv', '⛺', p.nom, `Par ${p.pseudo} · nuit du ${new Date(p.nuit + 'T12:00').toLocaleDateString('fr-FR')} · ${p.inscrits}${p.places ? ' / ' + p.places : ''} inscrit${s(p.inscrits)}`));
+  L.direct.forEach(p => poser('p' + p.id + p.activite, p.lon, p.lat, p.activite === 'vol' ? 'vol' : '', p.activite === 'vol' ? '🪂' : '🥾', p.pseudo, [p.activite === 'vol' ? 'En vol' : 'En rando', infos(p), depuis(p.maj)].filter(Boolean).join(' · ')));
+  for (const id in vues.m) if (!la[id]) { vues.m[id].remove(); delete vues.m[id]; } lignes();
+  if (!cadree && L.direct.length) { cadree = true; const b = new maplibregl.LngLatBounds(); L.direct.forEach(p => b.extend([p.lon, p.lat])); carte.fitBounds(b, {padding: 60, maxZoom: 12, duration: 0}); } }
+function onglet(o) { document.querySelectorAll('[data-vue]').forEach(v => { v.hidden = v.dataset.vue !== o; }); document.querySelectorAll('#onglets button').forEach(b => b.classList.toggle('actif', b.dataset.o === o)); if (o === 'direct' && carte) carte.resize(); else scrollTo(0, 0); }
+document.querySelectorAll('#onglets button').forEach(b => { b.onclick = () => onglet(b.dataset.o); });
+async function chercherPhotos() { const ids = D.membres.filter(m => m.photo === true && !(m.id in photos)).slice(0, 40).map(m => m.id); if (!ids.length) return; ids.forEach(i => { photos[i] = ''; }); const r = await fetch(U + `/rest/v1/profils?id=in.(${ids})&select=id,photo`, {headers: {apikey: CLE}}); if (r.ok) (await r.json()).forEach(p => { photos[p.id] = p.photo || ''; }); liste(); }
+function dessiner() {
+  const cle = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, jours = [...Array(30)].map((_, i) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - 29 + i); return d; });
+  const somme = (pages, j) => D.visites.filter(v => pages.includes(v.page) && (!j || v.jour === j)).reduce((a, v) => a + v.n, 0), T = ['site', 'appli'], parJour = jours.map(d => somme(T, cle(d))), max = Math.max(1, ...parJour);
+  $('chiffres').textContent = ''; [[D.inscrits, `inscrit${s(D.inscrits)} avec e-mail confirmé`], [D.attente, 'inscription' + s(D.attente) + ' non confirmée' + s(D.attente)], [D.actifs7, 'inscrit' + s(D.actifs7) + ' actif' + s(D.actifs7) + ' en 7 jours'], [parJour[29], 'visiteur' + s(parJour[29]) + ' aujourd\'hui'], [parJour.slice(-7).reduce((a, b) => a + b, 0), 'visites en 7 jours'], [D.anonymes, 'identités anonymes']].forEach(([n, t]) => { const d = el('div'); d.append(el('b', nb(n)), el('span', t)); $('chiffres').append(d); });
+  $('barres').textContent = ''; parJour.forEach((n, i) => { const b = el('div', null, n ? 'plein' : ''); b.style.height = Math.max(3, n / max * 100) + '%'; b.title = `${jours[i].toLocaleDateString('fr-FR')} : ${n}`; $('barres').append(b); }); $('barres').setAttribute('aria-label', `Visites par jour, maximum ${max}`);
+  $('axe').textContent = ''; $('axe').append(el('span', jours[0].toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'})), el('span', 'maximum : ' + nb(Math.max(...parJour))), el('span', 'aujourd\'hui'));
+  $('appareils').textContent = `📱 ${nb(somme(['telephone']))} sur téléphone · 💻 ${nb(somme(['ordinateur']))} sur ordinateur · ${nb(somme(['appli']))} depuis l'icône installée. Chaque appareil compte une fois par jour, sans nom ni adresse.`;
+  const B = {'bouton:voile': 'Enregistrer ma voile', 'bouton:recherche': 'Chercher un spot', 'bouton:fiche': 'Ouvrir la fiche', 'bouton:circuit': 'Tracer un circuit marche et vol', 'bouton:gpx': 'Télécharger une trace GPX', 'bouton:suivi': 'Suivre ma rando ou mon vol', 'bouton:partage': 'Partager ma position', 'bouton:ajouter': 'Ajouter un spot ou une vidéo', 'filtre:vent': 'Filtre vent', 'filtre:therm': 'Filtre thermiques', 'filtre:neige': 'Filtre neige', 'filtre:finesse': 'Filtre finesse', 'filtre:radar': 'Filtre radar'};
+  const top = (id, l) => { $(id).textContent = ''; if (!l.length) $(id).append(el('p', 'Le compteur vient de démarrer.', 'pale')); l.slice(0, 20).forEach(([n, a]) => { const d = el('div', null, 'rang'), x = el('span'); x.append(el('b', nb(a.n)), a.auj ? ` dont ${nb(a.auj)} aujourd'hui` : ''); d.append(el('span', n), x); $(id).append(d); }); };
+  top('topSpots', D.actions.filter(a => a.cle.startsWith('spot:')).map(a => [a.cle.slice(5), a])); top('topBoutons', D.actions.filter(a => B[a.cle]).map(a => [B[a.cle], a])); liste(); chercherPhotos().catch(() => {}); }
+function liste() {
+  const q = $('cherche').value.trim().toLowerCase(), l = D.membres.filter(m => !q || ((m.pseudo || '') + ' ' + (m.email || '')).toLowerCase().includes(q)); $('liste').textContent = ''; if (!l.length) $('liste').append(el('p', q ? 'Aucun résultat.' : 'Aucun adhérent pour l\'instant.', 'pale'));
+  l.forEach(m => { const c = el('div', null, 'm'), p = el('div', null, 'ph'), qui = el('div'), dates = el('div'), fait = el('div'); if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photos[m.id] || '')) p.style.backgroundImage = `url(${photos[m.id]})`; else p.textContent = (m.pseudo || m.email || '?')[0].toUpperCase();
+    qui.append(el('b', m.pseudo || 'Sans pseudo'), el('small', m.email || 'sans e-mail (anonyme)'), m.is_anonymous ? el('span', 'Anonyme', 'etat att') : el('span', m.confirme ? '✔ Confirmé' : '⏳ E-mail pas encore confirmé', 'etat ' + (m.confirme ? 'ok' : 'att')));
+    dates.append(el('small', 'Inscrit le ' + new Date(m.cree).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})), el('small', 'Dernière connexion : ' + depuis(m.vu)));
+    const f = [['sorties', 'sortie'], ['videos', 'vidéo'], ['spots', 'spot'], ['bivouacs', 'bivouac']].filter(([k]) => m[k]).map(([k, t]) => `${m[k]} ${t}${s(m[k])}`); fait.append(el('small', f.join(' · ') || 'Rien publié')); c.append(p, qui, dates, fait); $('liste').append(c); }); }
+$('fEmail').onsubmit = async e => { e.preventDefault(); const b = $('envoyer'), email = $('email').value.trim().toLowerCase(); b.disabled = true; dire('Envoi…');
+  try { const r = await poster('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {email, create_user: false}); if (r.status === 429) throw new Error('trop d\'e-mails demandés, réessaie dans une heure'); if (r.status >= 500) throw new Error('le service d\'e-mails ne répond pas');
+    dire('Si cette adresse est inscrite, un e-mail vient de partir. Regarde aussi dans les indésirables, puis ouvre le lien, ou copie-le et colle-le ici.'); } catch (x) { dire('⚠ ' + x.message); } setTimeout(() => { b.disabled = false; }, 30000); };
+function lireLien(v) { let x = v.trim(); for (let i = 0; i < 4; i++) { let u; try { u = new URL(x); } catch (e) { return null; } if (u.origin === U && u.pathname.endsWith('/verify')) return {token_hash: u.searchParams.get('token') || u.searchParams.get('token_hash'), type: u.searchParams.get('type')}; x = u.searchParams.get('url') || u.searchParams.get('u') || ''; } return null; }
+$('fCode').onsubmit = async e => { e.preventDefault(); const v = $('code').value, l = lireLien(v), num = v.replace(/\D/g, ''), corps = l && l.token_hash ? l : /^\s*\d{6,10}\s*$/.test(v) ? {type: 'email', email: $('email').value.trim().toLowerCase(), token: num} : null; if (!corps) return dire('⚠ Ce n\'est pas le bon lien : copie celui de l\'e-mail de connexion.');
+  dire('Connexion…'); const r = await poster('/auth/v1/verify', corps).catch(() => null), j = r ? await r.json().catch(() => ({})) : {}; $('code').value = ''; if (!r || !r.ok || !j.access_token) return dire('⚠ Lien expiré ou déjà ouvert : redemande un e-mail, et ne touche pas le lien avant de le copier.');
+  garder({jeton: j.access_token, refresh: j.refresh_token, expire: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.email}); charger(true); };
+$('sortir').onclick = async () => { const x = lire(); if (x) await poster('/auth/v1/logout', {}, x.jeton).catch(() => {}); localStorage.removeItem('sfl_session'); D = L = null; entree('Tu es déconnecté.'); };
+$('actualiser').onclick = () => charger(true); $('cherche').oninput = liste; let tour = 0; setInterval(() => { if (L && !document.hidden) charger(++tour % 8 === 0); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && L) charger(true); });
+(async () => { const h = new URLSearchParams(location.hash.slice(1)); if (location.hash) history.replaceState(null, '', location.pathname);
+  if (h.get('error_description')) return entree('⚠ Lien expiré ou déjà utilisé : redemande un e-mail.');
+  if (h.get('access_token') && h.get('refresh_token')) { const r = await fetch(U + '/auth/v1/user', {headers: {apikey: CLE, Authorization: 'Bearer ' + h.get('access_token')}}); if (r.ok) { const u = await r.json(); garder({jeton: h.get('access_token'), refresh: h.get('refresh_token'), expire: Date.now() + (+h.get('expires_in') || 3600) * 1000, id: u.id, email: u.email || null}); } }
+  charger(true); })();
+</script>
+</body></html>

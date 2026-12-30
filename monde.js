@@ -8,7 +8,17 @@
 if (DIRECT_VOL) (() => { try { const j = new Date().toDateString(); if (location.hostname !== 'padillaw35-droid.github.io' || localStorage.getItem('sfl_visite') === j) return; localStorage.setItem('sfl_visite', j);
   const appli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, tel = matchMedia('(pointer: coarse)').matches;
   for (const p of [appli ? 'appli' : 'site', tel ? 'telephone' : 'ordinateur']) fetch(DIRECT_VOL.url + '/rest/v1/rpc/compter_visite', {method: 'POST', headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + DIRECT_VOL.cle, 'Content-Type': 'application/json'}, body: JSON.stringify({p})}).catch(() => {}); } catch (e) {} })();
-document.getElementById('blocEmail')?.insertAdjacentHTML('beforeend', '<div class="petit" style="margin-top:5px">🔒 Ton adresse n\'est jamais montrée aux autres pilotes : seul l\'administrateur du site la voit.</div>');
+document.getElementById('blocEmail')?.insertAdjacentHTML('beforeend', '<div class="petit" style="margin-top:5px">🔒 Ton adresse n\'est jamais montrée aux autres pilotes : seul l\'administrateur du site la voit. Le site compte aussi les spots regardés et les boutons utilisés, sans savoir par qui.</div>');
+// compteurs anonymes : spots regardés, boutons utilisés (une fois par jour et par appareil), présence sur la carte ; jamais qui
+if (DIRECT_VOL && location.hostname === 'padillaw35-droid.github.io') (() => {
+  const envoyer = k => fetch(DIRECT_VOL.url + '/rest/v1/rpc/compter_action', {method: 'POST', headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + DIRECT_VOL.cle, 'Content-Type': 'application/json'}, body: JSON.stringify({k})}).catch(() => {});
+  const jour = new Date().toDateString(); let vus = {}; try { vus = JSON.parse(localStorage.getItem('sfl_vus') || '{}'); } catch (e) {} if (vus.jour !== jour) vus = {jour, l: []};
+  const noter = k => { if (vus.l.includes(k) || vus.l.length > 200) return; vus.l.push(k); try { localStorage.setItem('sfl_vus', JSON.stringify(vus)); } catch (e) {} envoyer(k); };
+  let dernier = null; setInterval(() => { if (decoActif === null || decoActif === dernier) return; dernier = decoActif; const p = POINTS[dernier]; if (p && p.nom) noter('spot:' + p.nom.replace(/[<>]/g, '').slice(0, 80)); }, 2500);
+  const B = {voileGarder: 'voile', ouvrirRecherche: 'recherche', voirFiche: 'fiche', suivreRando: 'suivi', partageRando: 'partage', ajouterSpot: 'ajouter', ajouterSpot2: 'ajouter', ajouterSpot3: 'ajouter'};
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, input'); if (!b) return; const f = b.dataset.filtre, o = b.getAttribute('onclick') || ''; if (f) noter('filtre:' + f); else if (B[b.id]) noter('bouton:' + B[b.id]); else if (o.startsWith('marcheEtVol')) noter('bouton:circuit'); else if (o.startsWith('gpxCircuit')) noter('bouton:gpx'); }, true);
+  const present = () => { if (!document.hidden) envoyer('present'); }; present(); setInterval(present, 300000);
+})();
 (() => {
   const $ = id => document.getElementById(id), RAD = Math.PI / 180, DIRS8M = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   const deg = o => DIRS8M.indexOf(o) * 45, borne = (x, a, b) => Math.max(a, Math.min(b, x)), kmTxt = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
