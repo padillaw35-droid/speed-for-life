@@ -5,6 +5,10 @@
 (() => { let cadre = false; try { cadre = top !== self && top.location.host !== location.host; } catch (e) { cadre = true; }
   if (['padillaw35-droid.github.io', 'localhost', '127.0.0.1', ''].includes(location.hostname) && !cadre) return;
   document.body.innerHTML = '<p style="padding:40px;text-align:center;font-size:20px;color:#fff">Copie non autorisée. Le vrai site : <a target="_top" style="color:#ffb43a" href="https://padillaw35-droid.github.io/speed-for-life/">speed4life</a></p>'; throw new Error('copie non autorisée'); })();
+if (DIRECT_VOL) (() => { try { const j = new Date().toDateString(); if (location.hostname !== 'padillaw35-droid.github.io' || localStorage.getItem('sfl_visite') === j) return; localStorage.setItem('sfl_visite', j);
+  const appli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, tel = matchMedia('(pointer: coarse)').matches;
+  for (const p of [appli ? 'appli' : 'site', tel ? 'telephone' : 'ordinateur']) fetch(DIRECT_VOL.url + '/rest/v1/rpc/compter_visite', {method: 'POST', headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + DIRECT_VOL.cle, 'Content-Type': 'application/json'}, body: JSON.stringify({p})}).catch(() => {}); } catch (e) {} })();
+document.getElementById('blocEmail')?.insertAdjacentHTML('beforeend', '<div class="petit" style="margin-top:5px">🔒 Ton adresse n\'est jamais montrée aux autres pilotes : seul l\'administrateur du site la voit.</div>');
 (() => {
   const $ = id => document.getElementById(id), RAD = Math.PI / 180, DIRS8M = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   const deg = o => DIRS8M.indexOf(o) * 45, borne = (x, a, b) => Math.max(a, Math.min(b, x)), kmTxt = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';

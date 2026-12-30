@@ -396,6 +396,10 @@
     .catch(() => { $('vFinesse').textContent = 'Liste des voiles indisponible, réessaie dans un instant.'; });
   window.finesseAccueil = finesse;
 })();
+// compteur de visites anonyme : une fois par jour et par appareil, sans aucun identifiant
+(() => { try { const j = new Date().toDateString(); if (location.hostname !== 'padillaw35-droid.github.io' || localStorage.getItem('sfl_visite') === j) return; localStorage.setItem('sfl_visite', j);
+  const appli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, tel = matchMedia('(pointer: coarse)').matches;
+  for (const p of [appli ? 'appli' : 'site', tel ? 'telephone' : 'ordinateur']) fetch('https://ubwqyophrtgkfzymowjs.supabase.co' + '/rest/v1/rpc/compter_visite', {method: 'POST', headers: {apikey: 'sb_publishable_qkxcBxkFMY8cfA86dg5B5Q_6F-L2-B-', Authorization: 'Bearer ' + 'sb_publishable_qkxcBxkFMY8cfA86dg5B5Q_6F-L2-B-', 'Content-Type': 'application/json'}, body: JSON.stringify({p})}).catch(() => {}); } catch (e) {} })();
 // téléphone ou ordinateur
 const telephone = matchMedia('(max-width: 860px)');
 const liens = document.querySelector('nav .liens'), burger = document.getElementById('burger');

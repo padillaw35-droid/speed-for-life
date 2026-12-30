@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>speed4life · administration</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060b14">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://ubwqyophrtgkfzymowjs.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" href="img/icone-32.png">
+<style>
+  :root { --fond:#060b14; --carte:#0f1a2e; --bord:#24344f; --texte:#eaf2ff; --pale:#9fb2cd; --or:#ffb43a; --vert:#3dff8a }
+  * { box-sizing:border-box } [hidden] { display:none !important }
+  body { margin:0; background:var(--fond); color:var(--texte); font:16px/1.45 Inter, system-ui, sans-serif }
+  main { max-width:1080px; margin:0 auto; padding:22px 16px 60px }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px } h1 { font-size:22px; margin:0; flex:1; min-width:200px } h1 span { color:var(--or) } h2 { font-size:18px; margin:30px 0 12px }
+  button, input { font:inherit; border-radius:12px; border:1px solid var(--bord); background:var(--carte); color:var(--texte); padding:11px 15px } button { cursor:pointer } button.or { background:var(--or); color:#14100a; border:0; font-weight:800 } button:disabled { opacity:.55 }
+  input { width:100%; font-size:16px } :focus-visible { outline:2px solid var(--or); outline-offset:2px }
+  .boite { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:20px } #entree { max-width:460px; margin:8vh auto 0; display:grid; gap:13px } #entree h2 { margin:0 } .pale { color:var(--pale); font-size:14px } p { margin:0 }
+  .chiffres { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:12px } .chiffres div { background:var(--carte); border:1px solid var(--bord); border-radius:16px; padding:15px } .chiffres b { display:block; font-size:30px; line-height:1.15; color:var(--or); font-variant-numeric:tabular-nums } .chiffres span { color:var(--pale); font-size:13.5px }
+  #barres { display:flex; align-items:flex-end; gap:3px; height:130px } #barres div { flex:1; min-width:0; background:#1b2a45; border-radius:4px 4px 0 0; position:relative } #barres div.plein { background:var(--or) } .axe { display:flex; justify-content:space-between; color:var(--pale); font-size:12.5px; margin-top:7px }
+  #liste { display:grid; gap:9px; margin-top:12px } .m { display:grid; grid-template-columns:46px minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1fr); gap:4px 14px; align-items:center; background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:12px }
+  .m .ph { width:46px; height:46px; border-radius:50%; background:#1b2a45 center/cover; display:grid; place-items:center; font-weight:800; color:var(--or) } .m b { overflow-wrap:anywhere } .m small { color:var(--pale); display:block; overflow-wrap:anywhere } .etat { font-size:12.5px; font-weight:700 } .ok { color:var(--vert) } .att { color:var(--or) }
+  @media (max-width:680px) { .m { grid-template-columns:46px minmax(0, 1fr) } .m > :nth-child(n+3) { grid-column:2 } }
+</style>
+</head>
+<body><main>
+<section id="entree" class="boite" hidden>
+  <h2>🔒 Page réservée à l'administrateur</h2>
+  <p class="pale">Connecte-toi avec ton adresse e-mail. Tu reçois un lien, sans mot de passe. Ouvre-le sur cet appareil.</p>
+  <form id="fEmail" style="display:grid;gap:11px"><input id="email" type="email" autocomplete="email" placeholder="ton@email.fr" aria-label="Adresse e-mail" required><button class="or" id="envoyer">📩 Recevoir mon lien</button></form>
+  <form id="fCode" style="display:grid;gap:11px" hidden><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code, si l'e-mail en contient un" aria-label="Code reçu"><button>✔ Valider le code</button></form>
+  <p id="msg" class="pale" role="status"></p>
+</section>
+<section id="tableau" hidden>
+  <header><h1><span>speed4life</span> · administration</h1><button id="actualiser">↻ Actualiser</button><button id="sortir">Se déconnecter</button></header>
+  <div class="chiffres" id="chiffres"></div>
+  <h2>Visites des 30 derniers jours</h2><div class="boite"><div id="barres" role="img"></div><div class="axe" id="axe"></div><p class="pale" id="appareils" style="margin-top:10px"></p></div>
+  <h2 id="tDirect">En vol ou en rando maintenant</h2><div class="boite pale" id="direct"></div>
+  <h2>Adhérents</h2><input id="cherche" type="search" placeholder="Chercher un pseudo ou une adresse…" aria-label="Chercher un adhérent"><div id="liste"></div>
+  <p class="pale" id="maj" style="margin-top:22px"></p>
+</section>
+</main>
+<script>
+const U = 'https://ubwqyophrtgkfzymowjs.supabase.co', CLE = 'sb_publishable_qkxcBxkFMY8cfA86dg5B5Q_6F-L2-B-', $ = id => document.getElementById(id);
+if (top !== self) { document.body.textContent = 'Affichage refusé.'; throw new Error('cadre'); }
+const lire = () => { try { return JSON.parse(localStorage.getItem('sfl_session') || 'null'); } catch (e) { return null; } }, garder = s => localStorage.setItem('sfl_session', JSON.stringify(s));
+const poster = (chemin, corps, jeton) => fetch(U + chemin, {method: 'POST', headers: {apikey: CLE, Authorization: 'Bearer ' + (jeton || CLE), 'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
+const dire = t => { $('msg').textContent = t; }, nb = n => Number(n || 0).toLocaleString('fr-FR'), s = n => n > 1 ? 's' : '';
+const el = (nom, texte, classe) => { const e = document.createElement(nom); if (texte != null) e.textContent = texte; if (classe) e.className = classe; return e; };
+const depuis = d => { if (!d) return 'jamais'; const m = Math.max(0, Math.round((Date.now() - Date.parse(d)) / 6e4)); return m < 2 ? 'à l\'instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : m < 43200 ? `il y a ${Math.round(m / 1440)} j` : 'le ' + new Date(d).toLocaleDateString('fr-FR'); };
+let D = null;
+function entree(t) { $('tableau').hidden = true; $('entree').hidden = false; dire(t || ''); }
+async function jeton() { let x = lire(); if (!x || !x.jeton || !x.email) return null; if (x.expire > Date.now() + 60000) return x.jeton;
+  const r = await poster('/auth/v1/token?grant_type=refresh_token', {refresh_token: x.refresh}), j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) { if (r.status < 500 && r.status !== 429) localStorage.removeItem('sfl_session'); return null; }
+  garder({...x, jeton: j.access_token, refresh: j.refresh_token, expire: Date.now() + (j.expires_in || 3600) * 1000}); return j.access_token; }
+async function charger() {
+  try { const t = await jeton(); if (!t) return entree(); const r = await poster('/rest/v1/rpc/admin_tableau', {}, t);
+    if (r.status === 401 || r.status === 403) { const x = lire(); return entree(`Ce compte (${x && x.email || '?'}) n'a pas accès à cette page. Connecte-toi avec l'adresse de l'administrateur.`); }
+    if (!r.ok) throw new Error('erreur ' + r.status); D = await r.json(); $('entree').hidden = true; $('tableau').hidden = false; dessiner();
+  } catch (e) { if (D) $('maj').textContent = '⚠ Actualisation impossible, nouvel essai dans une minute.'; else entree('⚠ Connexion impossible pour le moment : ' + e.message); } }
+function dessiner() {
+  const cle = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, jours = [...Array(30)].map((_, i) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - 29 + i); return d; });
+  const somme = (pages, j) => D.visites.filter(v => pages.includes(v.page) && (!j || v.jour === j)).reduce((a, v) => a + v.n, 0), T = ['site', 'appli'], parJour = jours.map(d => somme(T, cle(d))), max = Math.max(1, ...parJour);
+  $('chiffres').textContent = ''; [[D.inscrits, `inscrit${s(D.inscrits)} avec e-mail confirmé`], [D.attente, 'inscription' + s(D.attente) + ' non confirmée' + s(D.attente)], [D.actifs7, 'inscrit' + s(D.actifs7) + ' actif' + s(D.actifs7) + ' en 7 jours'], [parJour[29], 'visiteur' + s(parJour[29]) + ' aujourd\'hui'], [parJour.slice(-7).reduce((a, b) => a + b, 0), 'visites en 7 jours'], [D.anonymes, 'identités anonymes']].forEach(([n, t]) => { const d = el('div'); d.append(el('b', nb(n)), el('span', t)); $('chiffres').append(d); });
+  $('barres').textContent = ''; parJour.forEach((n, i) => { const b = el('div', null, n ? 'plein' : ''); b.style.height = Math.max(3, n / max * 100) + '%'; b.title = `${jours[i].toLocaleDateString('fr-FR')} : ${n}`; $('barres').append(b); }); $('barres').setAttribute('aria-label', `Visites par jour, maximum ${max}`);
+  $('axe').textContent = ''; $('axe').append(el('span', jours[0].toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'})), el('span', 'maximum : ' + nb(Math.max(...parJour))), el('span', 'aujourd\'hui'));
+  $('appareils').textContent = `📱 ${nb(somme(['telephone']))} sur téléphone · 💻 ${nb(somme(['ordinateur']))} sur ordinateur · ${nb(somme(['appli']))} depuis l'icône installée. Chaque appareil compte une fois par jour, sans nom ni adresse.`;
+  $('direct').textContent = ''; if (!D.direct.length) $('direct').textContent = 'Personne ne partage sa position en ce moment.'; D.direct.forEach(p => $('direct').append(el('div', `${p.activite === 'rando' ? '🥾' : '🪂'} ${p.pseudo} · ${depuis(p.maj)}`)));
+  liste(); $('maj').textContent = `Mis à jour à ${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}. La page s'actualise toute seule chaque minute.`; }
+function liste() {
+  const q = $('cherche').value.trim().toLowerCase(), l = D.membres.filter(m => !q || ((m.pseudo || '') + ' ' + (m.email || '')).toLowerCase().includes(q)); $('liste').textContent = ''; if (!l.length) $('liste').append(el('p', q ? 'Aucun résultat.' : 'Aucun adhérent pour l\'instant.', 'pale'));
+  l.forEach(m => { const c = el('div', null, 'm'), p = el('div', null, 'ph'), qui = el('div'), dates = el('div'), fait = el('div'); if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.photo || '')) p.style.backgroundImage = `url(${m.photo})`; else p.textContent = (m.pseudo || m.email || '?')[0].toUpperCase();
+    qui.append(el('b', m.pseudo || 'Sans pseudo'), el('small', m.email || 'sans e-mail (anonyme)'), m.is_anonymous ? el('span', 'Anonyme', 'etat att') : el('span', m.confirme ? '✔ Confirmé' : '⏳ E-mail pas encore confirmé', 'etat ' + (m.confirme ? 'ok' : 'att')));
+    dates.append(el('small', 'Inscrit le ' + new Date(m.cree).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})), el('small', 'Dernière connexion : ' + depuis(m.vu)));
+    const f = [['sorties', 'sortie'], ['videos', 'vidéo'], ['spots', 'spot'], ['bivouacs', 'bivouac']].filter(([k]) => m[k]).map(([k, t]) => `${m[k]} ${t}${s(m[k])}`); fait.append(el('small', f.join(' · ') || 'Rien publié')); c.append(p, qui, dates, fait); $('liste').append(c); }); }
+$('fEmail').onsubmit = async e => { e.preventDefault(); const b = $('envoyer'), email = $('email').value.trim().toLowerCase(); b.disabled = true; dire('Envoi…');
+  try { const r = await poster('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {email, create_user: false}); if (r.status === 429) throw new Error('trop d\'e-mails demandés, réessaie dans une heure'); if (r.status >= 500) throw new Error('le service d\'e-mails ne répond pas');
+    $('fCode').hidden = false; dire('Si cette adresse est inscrite, un e-mail vient de partir. Regarde aussi dans les indésirables, puis ouvre le lien sur cet appareil.'); } catch (x) { dire('⚠ ' + x.message); } setTimeout(() => { b.disabled = false; }, 30000); };
+$('fCode').onsubmit = async e => { e.preventDefault(); const r = await poster('/auth/v1/verify', {type: 'email', email: $('email').value.trim().toLowerCase(), token: $('code').value.replace(/\D/g, '')}), j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) return dire('⚠ Code faux ou expiré.');
+  garder({jeton: j.access_token, refresh: j.refresh_token, expire: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.email}); charger(); };
+$('sortir').onclick = async () => { const x = lire(); if (x) await poster('/auth/v1/logout', {}, x.jeton).catch(() => {}); localStorage.removeItem('sfl_session'); D = null; entree('Tu es déconnecté.'); };
+$('actualiser').onclick = charger; $('cherche').oninput = liste; setInterval(() => { if (D && !document.hidden) charger(); }, 60000);
+(async () => { const h = new URLSearchParams(location.hash.slice(1)); if (location.hash) history.replaceState(null, '', location.pathname);
+  if (h.get('error_description')) return entree('⚠ Lien expiré ou déjà utilisé : redemande un e-mail.');
+  if (h.get('access_token') && h.get('refresh_token')) { const r = await fetch(U + '/auth/v1/user', {headers: {apikey: CLE, Authorization: 'Bearer ' + h.get('access_token')}}); if (r.ok) { const u = await r.json(); garder({jeton: h.get('access_token'), refresh: h.get('refresh_token'), expire: Date.now() + (+h.get('expires_in') || 3600) * 1000, id: u.id, email: u.email || null}); } }
+  charger(); })();
+</script>
+</body></html>
