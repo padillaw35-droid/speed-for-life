@@ -11,7 +11,7 @@ import re
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -39,11 +39,10 @@ def nb(x):
 def aeroports():
     t = lire("https://aviationweather.gov/data/cache/metars.cache.csv.gz").decode("utf-8", "replace")
     for m in csv.DictReader(io.StringIO(t[t.index("raw_text"):])):
-        v = nb(m.get("wind_speed_kt"))
-        if v is None or not m.get("latitude"):
+        v, la, lo = nb(m.get("wind_speed_kt")), nb(m.get("latitude")), nb(m.get("longitude"))
+        if v is None or la is None or lo is None or not m.get("observation_time"):
             continue
-        yield m["station_id"], float(m["latitude"]), float(m["longitude"]), nb(m.get("elevation_m")), v * 1.852, (nb(m.get("wind_gust_kt")) or 0) * 1.852, \
-            nb(m.get("wind_dir_degrees")) if v and m.get("wind_dir_degrees") not in ("VRB", "0", "") else None, quand(m["observation_time"])
+        yield m["station_id"], la, lo, nb(m.get("elevation_m")), v * 1.852, (nb(m.get("wind_gust_kt")) or 0) * 1.852, nb(m.get("wind_dir_degrees")) if v else None, quand(m["observation_time"])
 
 
 def autriche():
@@ -60,19 +59,6 @@ def autriche():
                 yield s["name"].title(), s["lat"], s["lon"], s.get("altitude"), val("FF") * 3.6, (val("FFX") or 0) * 3.6, val("DD"), t
 
 
-def tyrol_sud():
-    st = {f["properties"]["SCODE"]: f for f in json.loads(lire("http://daten.buergernetz.bz.it/services/meteo/v1/stations"))["features"]}
-    mesures = {}
-    for x in json.loads(lire("http://daten.buergernetz.bz.it/services/meteo/v1/sensors")):
-        if x.get("TYPE") in ("WG", "WR", "WG.BOE") and x.get("VALUE") is not None:
-            mesures.setdefault(x["SCODE"], {})[x["TYPE"]] = x
-    for c, m in mesures.items():
-        if c in st and "WG" in m:
-            p = st[c]["properties"]
-            t = re.sub(r"(CET|CEST)$", lambda z: "+01:00" if z[1] == "CET" else "+02:00", m["WG"]["DATE"])
-            yield p.get("NAME_I") or c, float(p["LAT"]), float(p["LONG"]), nb(p.get("ALT")), m["WG"]["VALUE"] * 3.6, m.get("WG.BOE", {}).get("VALUE", 0) * 3.6, m.get("WR", {}).get("VALUE"), quand(t)
-
-
 def japon():
     t = datetime.fromisoformat(lire("https://www.jma.go.jp/bosai/amedas/data/latest_time.txt").decode().strip())
     st = json.loads(lire("https://www.jma.go.jp/bosai/amedas/const/amedastable.json"))
@@ -84,7 +70,7 @@ def japon():
 
 def slovenie():
     import xml.etree.ElementTree as ET
-    for m in ET.fromstring(lire("https://meteo.arso.gov.si/uploads/probase/www/observ/surface/text/en/observationAms_si_latest.xml")).iter("metData"):
+    for m in ET.fromstring(lire("https://meteo.arso.gov.si/uploads/probase/www/observ/surface/text/sl/observationAms_si_latest.xml")).iter("metData"):
         g = lambda k: (m.findtext(k) or "").strip()
         v = nb(g("ff_val_kmh")) if nb(g("ff_val_kmh")) is not None else (nb(g("ff_val")) or 0) * 3.6 if g("ff_val") else None
         if v is None:
@@ -100,26 +86,8 @@ def bouees():
             yield "Bouée ou côte " + c[0], float(c[1]), float(c[2]), 0, float(c[9]) * 3.6, (nb(c[10]) or 0) * 3.6, nb(c[8]), int(datetime(*map(int, c[3:8]), tzinfo=timezone.utc).timestamp())
 
 
-def canada():
-    fin = datetime.now(timezone.utc)
-    vus, debut = {}, fin - timedelta(minutes=75)
-    champs = "stn_nam-value,stn_elev-value,avg_wnd_spd_10m_pst10mts,avg_wnd_dir_10m_pst10mts,max_wnd_spd_10m_pst10mts,date_tm-value"
-    for page in range(4):
-        d = json.loads(lire("https://api.weather.gc.ca/collections/swob-realtime/items?f=json&limit=2000&sortby=-date_tm-value"
-                            f"&offset={page * 2000}&datetime={debut:%Y-%m-%dT%H:%M:%SZ}/..&properties={champs}", 60))["features"]
-        for f in d:
-            p, g = f["properties"], f["geometry"]["coordinates"]
-            v = nb(p.get("avg_wnd_spd_10m_pst10mts"))
-            if v is not None and p.get("stn_nam-value") not in vus:
-                vus[p.get("stn_nam-value")] = (str(p.get("stn_nam-value") or "station").title(), g[1], g[0], nb(p.get("stn_elev-value")), v, nb(p.get("max_wnd_spd_10m_pst10mts")) or 0,
-                                              nb(p.get("avg_wnd_dir_10m_pst10mts")), quand(p["date_tm-value"]))
-        if len(d) < 2000:
-            break
-    yield from vus.values()
-
-
-RESEAUX = [("aéroport", aeroports), ("GeoSphere Autriche", autriche), ("Météo Haut-Adige", tyrol_sud), ("JMA Japon", japon), ("ARSO Slovénie", slovenie),
-           ("NOAA NDBC", bouees), ("Environnement Canada", canada)]
+RESEAUX = [("aéroport", aeroports), ("GeoSphere Autriche", autriche), ("JMA Japon", japon), ("ARSO Slovénie", slovenie),
+           ("NOAA NDBC", bouees)]
 
 
 def un(x):
@@ -131,7 +99,7 @@ def un(x):
 
 def principal():
     maintenant, b, noms = time.time(), [], []
-    with ThreadPoolExecutor(7) as fils:
+    with ThreadPoolExecutor(5) as fils:
         for nom, l, erreur in fils.map(un, RESEAUX):
             r = len(noms)
             bons = [x for x in l if maintenant - 5400 < x[7] < maintenant + 900 and -90 < x[1] < 90 and -180 <= x[2] <= 180 and 0 <= x[4] < 300]

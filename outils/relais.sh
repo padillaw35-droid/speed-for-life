@@ -8,7 +8,7 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
 publier() {
   [ -n "$(git status --porcelain)" ] || { echo "Rien de nouveau."; return 0; }
-  fichiers=$(ls carte.html direct.json vents.json ciel.json thermiques.json relais.json 2>/dev/null)
+  fichiers=$(ls carte.html direct.json vents.json ciel.json thermiques.json relais.json balises-monde.json 2>/dev/null)
   cp $fichiers /tmp/neuf/
   for essai in 1 2 3; do
     git fetch -q --depth 2 origin main && git reset -q --hard FETCH_HEAD
@@ -32,6 +32,7 @@ while :; do
   if python3 outils/autonome.py --ordinateur-actif; then echo "L'ordinateur publie : fin du relais."; exit 0; fi
   if [ -n "$RELAIS_CLE" ] && python3 -u outils/autonome.py; then
     python3 outils/complement.py
+    timeout 150 python3 -u outils/balises_monde.py || true
     publier
   else
     git checkout -q . ; python3 -u outils/secours.py && publier

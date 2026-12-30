@@ -47,7 +47,7 @@ PAYS = dict(x.split(":") for x in (
     "us:États-Unis|uy:Uruguay|uz:Ouzbékistan|ve:Venezuela|vn:Viêt Nam|xk:Kosovo|ye:Yémen|za:Afrique du Sud|zm:Zambie|zw:Zimbabwe").split("|"))
 CITE = re.compile(r"speed[\s-]?(?:fly|rid|wing|glid)|mini[\s-]?(?:wing|voile|ala)|ground[\s-]?launch", re.I)
 # Lieux où le speed flying est documenté (steffen-hirzel.de, « Speedflying best spots ») : mot du nom, position, rayon de 9 km
-CONNUS = [("aiguille", 45.90, 6.89), ("planpraz", 45.94, 6.85), ("kronplatz|corones", 46.74, 11.96), ("baldo|malcesine", 45.76, 10.86), ("stoder", 47.46, 13.83),
+CONNUS = [("aiguille du midi|plan de l aiguille", 45.90, 6.89), ("plan ?praz", 45.94, 6.85), ("kronplatz|corones", 46.74, 11.96), ("baldo|malcesine", 45.76, 10.86), ("stoder", 47.46, 13.83),
           ("schilt|murren", 46.56, 7.88), ("aurland|stegastein", 60.91, 7.21)]
 SEUL_SPEED = re.compile(r"speed[\s-]?(?:fly|rid|wing|glid)", re.I)
 INTERDIT = re.compile(r"(?:no|not?\s+allowed|forbidden|prohibited|interdit\w*|verboten|vietat\w*|prohibid\w*|banned)[^.\n]{0,40}speed[\s-]?(?:fly|rid|wing|glid)"
