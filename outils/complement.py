@@ -1,5 +1,6 @@
 """Ajoute à carte.html les nouveautés d'interface que le programme chiffré du relais ne connaît pas encore (PC éteint).
 Sans effet dès que la carte les contient déjà.   Usage : python outils/complement.py [carte.html]"""
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
@@ -22,16 +23,17 @@ AILLEURS = [
     ("p.modeles = lireModeles(comparaison.minutely_15, true);\n      majMarqueurDeco(i);", "p.modeles = lireModeles(comparaison.minutely_15, true);\n      majMarqueurDeco(POINTS.indexOf(p));", 1),
     ("const nuit = () => !jourNotes && CAT.filter(", "let nuitA = -1e9, nuitV = false; const nuit = () => { if (jourNotes) return false; if (performance.now() - nuitA > 2000) { nuitA = performance.now(); nuitV = nuitLue(); } return nuitV; }, nuitLue = () => CAT.filter(", 1),
     ("const az = (180 + (+heureSel.value - 13) * 15) * Math.PI / 180, cand", "const az = (window.azimutSoleil ? azimutSoleil((O + E) / 2, latM) : 180 + (+heureSel.value - 13) * 15) * Math.PI / 180, cand", 1),
+    ("Math.max(vitesse, 6) / vitesse", "Math.max(vitesse, 11) / vitesse", 1),
 ]
 
 
-def monde(page):
+def monde(page, version=""):
     for avant, apres, fois in AILLEURS:
         if page.count(avant) != fois:
             return None, avant
         page = page.replace(avant, apres)
     fin = page.rindex("</body>") if "</body>" in page else len(page)
-    return page[:fin] + '<script src="monde.js"></script>\n' + page[fin:], None
+    return page[:fin] + f'<script src="monde.js?v={version}"></script>\n' + page[fin:], None
 
 
 def principal():
@@ -41,7 +43,7 @@ def principal():
         print("Complément vidéos :", "ajouté" if r.returncode == 0 else "impossible, carte laissée telle quelle")
         page = CARTE.read_text(encoding="utf-8")
     if 'src="monde.js' not in page:
-        neuve, manque = monde(page)
+        neuve, manque = monde(page, hashlib.md5((RACINE / "monde.js").read_bytes()).hexdigest()[:8])
         if neuve:
             CARTE.write_text(neuve, encoding="utf-8", newline="\n")
         print("Spots du monde :", "ajoutés" if neuve else f"impossible, carte laissée telle quelle ({manque[:50]!r} introuvable)")

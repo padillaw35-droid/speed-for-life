@@ -1740,7 +1740,7 @@ function animer(t = 0) {
       if (!p.vent || p.age % 6 === 0) p.vent = ventEn(p.lon, p.lat);
       if (!p.vent) { nouvelle(p); continue; }
       const [u, v] = p.vent, vitesse = Math.hypot(u, v);
-      const visible = vitesse > 0.1 ? Math.max(vitesse, 6) / vitesse : 0;
+      const visible = vitesse > 0.1 ? Math.max(vitesse, 11) / vitesse : 0;
       const pousse = visible * intensite.vitesse * rafale;        // bouffées : le courant accélère par moments
       p.lon += u * k * pousse / Math.cos(p.lat * Math.PI / 180); p.lat += v * k * pousse;
       const b = projeter(p), a = p.trace[0]; p.c = classeVent(vitesse);
@@ -3690,5 +3690,5 @@ if (DIRECT_VOL) { majPilotes(); setInterval(majPilotes, 20000); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tourner(); balises(); verifierFraicheur(); } });
 })();
 </script>
-<script src="monde.js"></script>
+<script src="monde.js?v=311b9c96"></script>
 </body></html>

@@ -427,7 +427,20 @@
     champVu = champ.filter(p => p.lon > o - m && p.lon < e + m && p.lat > s - m && p.lat < n + m && !(Math.abs(p.lon / air.pas - Math.round(p.lon / air.pas)) < 1e-6 && grilleUV.has(Math.round(p.lon / air.pas) + ',' + Math.round(p.lat / air.pas))));
     if (champVu.length > 160) { const k = Math.ceil(champVu.length / 160); champVu = champVu.filter((_, i) => i % k === 0); } majRose(); };
   const nouvelleAvant = nouvelle;                      // vu de loin, des filets plus courts : l'air ne s'entasse pas dans les zones calmes
-  nouvelle = p => { nouvelleAvant(p); const z = carte.getZoom(); if (air && z < 6) p.vie *= borne(.3 + (z - 1.5) * .15, .3, 1); return p; };
+  nouvelle = p => { nouvelleAvant(p); const z = carte.getZoom(); if (air && z < 6) p.vie *= borne(.3 + (z - 1.5) * .15, .3, 1);
+    if (carte.getPitch() > 15 && z > 6) { const T = carte.transform, haut = Math.max(0, T.height / 2 - (T.getHorizon ? T.getHorizon() : T.height)) + 30, c = carte.getCenter(), l = 360 / Math.pow(2, z) * 1.6;   // carte inclinée : répartis sur l'écran, pas entassés à l'horizon
+      for (let k = 0; k < 4; k++) { const g = T.pointLocation(new maplibregl.Point(Math.random() * T.width, haut + Math.random() * (T.height * 1.12 - haut))); if (Math.abs(g.lng - c.lng) < l * 3 && Math.abs(g.lat - c.lat) < l * 3) { p.lon = g.lng; p.lat = g.lat; break; } } }
+    return p; };
+  projeter = p => { const T = carte.transform, ll = new maplibregl.LngLat(p.lon, p.lat), relief = carte.terrain; if (!relief) return T.coordinatePoint(T.locationCoordinate(ll));
+    if (p.z === null || p.age % 5 === 0) p.zSol = relief.getElevationForLngLatZoom(ll, T.tileZoom); p.z = p.z === null ? p.zSol : p.z + (p.zSol - p.z) * .25; return T.coordinatePoint(T.locationCoordinate(ll), p.z, T.pixelMatrix3D); };   // suit le relief en douceur, sans marches
+  // MapLibre laisse l'altitude de la caméra figée après un vol (souvent à 0 m) : en haute montagne le déco sortait de l'écran
+  let tourAlt = 0;
+  function reposerCamera() { const n = ++tourAlt; if (!carte.terrain || !carte._elevationFreeze) return; const T = carte.transform, a = T.elevation || 0, d = performance.now();
+    const pas = () => { if (n !== tourAlt || carte.isMoving() || !carte.terrain) return; const b = carte.terrain.getElevationForLngLatZoom(T.center, T.tileZoom), k = Math.min(1, (performance.now() - d) / 450);
+      if (Math.abs(b - a) > 15 && k < 1) { T.elevation = a + (b - a) * k * (2 - k); carte.triggerRepaint(); requestAnimationFrame(pas); return; }
+      carte._elevationFreeze = false; T.elevation = b; carte.triggerRepaint(); caler(); reinitialiserParticules(); preparerColonnes(); };
+    pas(); }
+  carte.on('moveend', () => setTimeout(reposerCamera, 0)); carte.on('movestart', () => { tourAlt++; });
   const ventAvant = ventEn;
   ventEn = (lon, lat) => { if (!air) return ventAvant(lon, lat);
     const x = lon / air.pas, y = lat / air.pas, i = Math.floor(x), j = Math.floor(y); let su = 0, sv = 0, sp = 0;
