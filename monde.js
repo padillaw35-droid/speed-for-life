@@ -491,7 +491,7 @@
     carte.addSource('retour-pied', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
     carte.addLayer({id: 'retour-pied', type: 'line', source: 'retour-pied', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#ffd166', 'line-width': 4, 'line-dasharray': [1.5, 1.5]}}, 'cat-points');
     carte.setPaintProperty('cat-points', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 1, 2, 5, 3.6, 8, 5]); carte.setPaintProperty('cat-points', 'circle-stroke-width', ['interpolate', ['linear'], ['zoom'], 1, .3, 8, 1.2]); carte.setPaintProperty('cat-points', 'circle-color', ['case', ['==', ['get', 'n'], -1], '#ffb83c', ['get', 'c']]);
-    const css = document.createElement('style'); css.textContent = 'body.monde-loin #carte .maplibregl-marker{display:none}'; document.head.appendChild(css);
+    const css = document.createElement('style'); css.textContent = '.deco.maplibregl-marker{position:absolute}body.monde-loin #carte .maplibregl-marker{display:none}'; document.head.appendChild(css);
     const loin = () => document.body.classList.toggle('monde-loin', carte.getZoom() < 6.5); carte.on('zoom', loin); loin();
     COUCHES_CARTE.balises.push('balises-monde'); majCouches(); dessinerPuces(); majFinesseVue();
     const b = document.createElement('button'); b.id = 'vueMonde'; b.textContent = '🌍 Monde'; b.title = 'Tous les spots du monde'; b.onclick = () => { if (window.panneauBaisser) window.panneauBaisser(); carte.flyTo({center: [12, 30], zoom: 1.7, pitch: 0, bearing: 0, duration: 2500}); }; $('vue').after(b);
