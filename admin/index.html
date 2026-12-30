@@ -39,19 +39,18 @@
 </head>
 <body><main>
 <section id="entree" class="boite" hidden>
-  <h2>🔒 Page réservée à l'administrateur</h2>
-  <p class="pale">Connecte-toi avec ton adresse e-mail. Tu reçois un lien, sans mot de passe.</p>
-  <form id="fEmail" style="display:grid;gap:11px"><input id="email" type="email" autocomplete="email" placeholder="ton@email.fr" aria-label="Adresse e-mail" required><button class="or" id="envoyer">📩 Recevoir mon lien</button></form>
-  <form id="fCode" style="display:grid;gap:11px"><p class="pale"><b>Dans l'application installée sur ton iPhone :</b> n'ouvre pas le lien. Garde le doigt dessus dans l'e-mail, touche « Copier le lien », reviens ici et colle-le.</p><input id="code" type="password" autocomplete="off" placeholder="Colle ici le lien reçu" aria-label="Lien ou code reçu"><button>✔ Entrer</button></form>
+  <h2>🔒 speed4life admin</h2>
+  <div id="etape1" style="display:grid;gap:13px"><p>Autorise cet appareil une seule fois. Ensuite, l'application s'ouvre directement, sans e-mail ni mot de passe.</p><button class="or" id="demander">Autoriser cet appareil</button></div>
+  <div id="etape2" hidden style="text-align:center"><p>Donne ce numéro à Claude :</p><b id="numero" style="display:block;font-size:46px;letter-spacing:6px;color:var(--or);font-variant-numeric:tabular-nums;line-height:1.5"></b><p class="pale">Laisse l'application ouverte : elle s'ouvrira toute seule dès que c'est validé. Le numéro est valable 24 heures.</p></div>
   <p id="msg" class="pale" role="status"></p>
 </section>
 <section id="tableau" hidden>
-  <header><h1><span>speed4life</span> admin</h1><button id="actualiser" aria-label="Actualiser">↻</button><button id="sortir">Quitter</button></header>
+  <header><h1><span>speed4life</span> admin</h1><button id="actualiser" aria-label="Actualiser">↻</button></header>
   <div data-vue="direct"><div class="tetes" id="tetes"></div><div id="carte"></div><p class="pale" style="margin-top:10px">🟢 vol · 🟠 rando · ⛺ bivouac · 📍 spot ajouté. On voit ici les positions que les pilotes ont choisi de partager.</p><h2>Pilotes en direct</h2><div class="fil" id="direct"></div></div>
   <div data-vue="fil" hidden><h2>Dernières interactions</h2><div class="fil" id="fil"></div></div>
   <div data-vue="membres" hidden><h2>Adhérents</h2><input id="cherche" type="search" placeholder="Chercher un pseudo ou une adresse…" aria-label="Chercher un adhérent"><div id="liste"></div></div>
   <div data-vue="stats" hidden><div class="chiffres" id="chiffres"></div><h2>Visites des 30 derniers jours</h2><div class="boite"><div id="barres" role="img"></div><div class="axe" id="axe"></div><p class="pale" id="appareils" style="margin-top:10px"></p></div>
-    <h2>Spots les plus regardés, 7 jours</h2><div class="boite" id="topSpots"></div><h2>Boutons les plus utilisés, 7 jours</h2><div class="boite" id="topBoutons"></div><p class="pale" style="margin-top:10px">Ces chiffres sont anonymes : on sait ce qui est regardé, pas par qui.</p></div>
+    <h2>Spots les plus regardés, 7 jours</h2><div class="boite" id="topSpots"></div><h2>Boutons les plus utilisés, 7 jours</h2><div class="boite" id="topBoutons"></div><p class="pale" style="margin-top:10px">Ces chiffres sont anonymes : on sait ce qui est regardé, pas par qui.</p><h2>Appareils autorisés</h2><div class="boite" id="appareilsOk"></div></div>
   <p class="pale" id="maj" style="margin-top:22px"></p>
   <nav id="onglets"><button data-o="direct" class="actif"><i>🗺</i>En direct</button><button data-o="fil"><i>⚡</i>Activité</button><button data-o="membres"><i>👥</i>Adhérents</button><button data-o="stats"><i>📊</i>Chiffres</button></nav>
 </section>
@@ -60,21 +59,23 @@
 <script>
 const U = 'https://ubwqyophrtgkfzymowjs.supabase.co', CLE = 'sb_publishable_qkxcBxkFMY8cfA86dg5B5Q_6F-L2-B-', $ = id => document.getElementById(id);
 if (top !== self) { document.body.textContent = 'Affichage refusé.'; throw new Error('cadre'); }
-const lire = () => { try { return JSON.parse(localStorage.getItem('sfl_session') || 'null'); } catch (e) { return null; } }, garder = s => localStorage.setItem('sfl_session', JSON.stringify(s));
-const poster = (chemin, corps, jeton) => fetch(U + chemin, {method: 'POST', headers: {apikey: CLE, Authorization: 'Bearer ' + (jeton || CLE), 'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
+const lire = () => { try { return localStorage.getItem('s4l_admin'); } catch (e) { return null; } };
+const poster = (chemin, corps) => fetch(U + chemin, {method: 'POST', headers: {apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
 const dire = t => { $('msg').textContent = t; }, nb = n => Number(n || 0).toLocaleString('fr-FR'), s = n => n > 1 ? 's' : '';
 const el = (nom, texte, classe) => { const e = document.createElement(nom); if (texte != null) e.textContent = texte; if (classe) e.className = classe; return e; };
 const depuis = d => { if (!d) return 'jamais'; const m = Math.max(0, Math.round((Date.now() - Date.parse(d)) / 6e4)); return m < 2 ? 'à l\'instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : m < 43200 ? `il y a ${Math.round(m / 1440)} j` : 'le ' + new Date(d).toLocaleDateString('fr-FR'); };
 let D = null, L = null, carte = null, vues = {}, photos = {}, cadree = false;
+let attente = 0;
 function entree(t) { $('tableau').hidden = true; $('entree').hidden = false; dire(t || ''); }
-async function jeton() { let x = lire(); if (!x || !x.jeton || !x.email) return null; if (x.expire > Date.now() + 60000) return x.jeton;
-  const r = await poster('/auth/v1/token?grant_type=refresh_token', {refresh_token: x.refresh}), j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) { if (r.status < 500 && r.status !== 429) localStorage.removeItem('sfl_session'); return null; }
-  garder({...x, jeton: j.access_token, refresh: j.refresh_token, expire: Date.now() + (j.expires_in || 3600) * 1000}); return j.access_token; }
-async function appeler(nom) { const t = await jeton(); if (!t) { entree(); return null; } const r = await poster('/rest/v1/rpc/' + nom, {}, t);
-  if (r.status === 401 || r.status === 403) { const x = lire(); D = L = null; entree(`Ce compte (${x && x.email || '?'}) n'a pas accès à cette application. Connecte-toi avec l'adresse de l'administrateur.`); return null; }
-  if (!r.ok) throw new Error('erreur ' + r.status); return r.json(); }
-async function charger(tout) { try { const l = await appeler('admin_direct'); if (!l) return; L = l; $('entree').hidden = true; $('tableau').hidden = false; enDirect();
-    if (tout || !D) { const d = await appeler('admin_tableau'); if (!d) return; D = d; dessiner(); }
+const appareil = () => /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android' : /Windows/.test(navigator.userAgent) ? 'PC Windows' : /Mac/.test(navigator.userAgent) ? 'Mac' : 'Appareil';
+async function verifier() { clearTimeout(attente); const cle = lire(); if (!cle) return entree();
+  try { const r = await poster('/rest/v1/rpc/admin_demander', {cle, nom: appareil()}); if (!r.ok) throw new Error('erreur ' + r.status); const d = await r.json(); if (d.autorise) return charger(true);
+    entree(); $('etape1').hidden = true; $('etape2').hidden = false; $('numero').textContent = d.numero.slice(0, 3) + ' ' + d.numero.slice(3);
+  } catch (e) { entree('⚠ Connexion impossible pour le moment, nouvel essai dans quelques secondes.'); if ($('numero').textContent) $('etape1').hidden = true; } attente = setTimeout(verifier, 5000); }
+async function appeler(quoi, cible) { const r = await poster('/rest/v1/rpc/admin_porte', {cle: lire(), quoi, ...(cible ? {cible} : {})});
+  if (r.status === 401 || r.status === 403) { D = L = null; verifier(); return null; } if (!r.ok) throw new Error('erreur ' + r.status); return r.json(); }
+async function charger(tout) { try { const l = await appeler('direct'); if (!l) return; L = l; $('entree').hidden = true; $('tableau').hidden = false; enDirect();
+    if (tout || !D) { const d = await appeler('tableau'); if (!d) return; D = d; dessiner(); montrerAppareils(await appeler('appareils')); }
     $('maj').textContent = `Mis à jour à ${new Date().toLocaleTimeString('fr-FR')}. Actualisation toutes les 15 secondes.`;
   } catch (e) { if (L) $('maj').textContent = '⚠ Actualisation impossible, nouvel essai dans 15 secondes.'; else entree('⚠ Connexion impossible pour le moment : ' + e.message); } }
 const FIL = {inscription: ['👤', 's\'est inscrit'], sortie: ['📒', 'a partagé une sortie'], video: ['🎬', 'a posté une vidéo'], spot: ['📍', 'a ajouté un spot'], bivouac: ['⛺', 'a posé un bivouac'], rejoint: ['✋', 'vient à un bivouac'], avis: ['💬', 'a donné son avis'], signalement: ['🚩', 'a signalé une vidéo']};
@@ -119,18 +120,13 @@ function liste() {
     qui.append(el('b', m.pseudo || 'Sans pseudo'), el('small', m.email || 'sans e-mail (anonyme)'), m.is_anonymous ? el('span', 'Anonyme', 'etat att') : el('span', m.confirme ? '✔ Confirmé' : '⏳ E-mail pas encore confirmé', 'etat ' + (m.confirme ? 'ok' : 'att')));
     dates.append(el('small', 'Inscrit le ' + new Date(m.cree).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})), el('small', 'Dernière connexion : ' + depuis(m.vu)));
     const f = [['sorties', 'sortie'], ['videos', 'vidéo'], ['spots', 'spot'], ['bivouacs', 'bivouac']].filter(([k]) => m[k]).map(([k, t]) => `${m[k]} ${t}${s(m[k])}`); fait.append(el('small', f.join(' · ') || 'Rien publié')); c.append(p, qui, dates, fait); $('liste').append(c); }); }
-$('fEmail').onsubmit = async e => { e.preventDefault(); const b = $('envoyer'), email = $('email').value.trim().toLowerCase(); b.disabled = true; dire('Envoi…');
-  try { const r = await poster('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {email, create_user: false}); if (r.status === 429) throw new Error('trop d\'e-mails demandés, réessaie dans une heure'); if (r.status >= 500) throw new Error('le service d\'e-mails ne répond pas');
-    dire('Si cette adresse est inscrite, un e-mail vient de partir. Regarde aussi dans les indésirables, puis ouvre le lien, ou copie-le et colle-le ici.'); } catch (x) { dire('⚠ ' + x.message); } setTimeout(() => { b.disabled = false; }, 30000); };
-function lireLien(v) { let x = v.trim(); for (let i = 0; i < 4; i++) { let u; try { u = new URL(x); } catch (e) { return null; } if (u.origin === U && u.pathname.endsWith('/verify')) return {token_hash: u.searchParams.get('token') || u.searchParams.get('token_hash'), type: u.searchParams.get('type')}; x = u.searchParams.get('url') || u.searchParams.get('u') || ''; } return null; }
-$('fCode').onsubmit = async e => { e.preventDefault(); const v = $('code').value, l = lireLien(v), num = v.replace(/\D/g, ''), corps = l && l.token_hash ? l : /^\s*\d{6,10}\s*$/.test(v) ? {type: 'email', email: $('email').value.trim().toLowerCase(), token: num} : null; if (!corps) return dire('⚠ Ce n\'est pas le bon lien : copie celui de l\'e-mail de connexion.');
-  dire('Connexion…'); const r = await poster('/auth/v1/verify', corps).catch(() => null), j = r ? await r.json().catch(() => ({})) : {}; $('code').value = ''; if (!r || !r.ok || !j.access_token) return dire('⚠ Lien expiré ou déjà ouvert : redemande un e-mail, et ne touche pas le lien avant de le copier.');
-  garder({jeton: j.access_token, refresh: j.refresh_token, expire: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.email}); charger(true); };
-$('sortir').onclick = async () => { const x = lire(); if (x) await poster('/auth/v1/logout', {}, x.jeton).catch(() => {}); localStorage.removeItem('sfl_session'); D = L = null; entree('Tu es déconnecté.'); };
-$('actualiser').onclick = () => charger(true); $('cherche').oninput = liste; let tour = 0; setInterval(() => { if (L && !document.hidden) charger(++tour % 8 === 0); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && L) charger(true); });
-(async () => { const h = new URLSearchParams(location.hash.slice(1)); if (location.hash) history.replaceState(null, '', location.pathname);
-  if (h.get('error_description')) return entree('⚠ Lien expiré ou déjà utilisé : redemande un e-mail.');
-  if (h.get('access_token') && h.get('refresh_token')) { const r = await fetch(U + '/auth/v1/user', {headers: {apikey: CLE, Authorization: 'Bearer ' + h.get('access_token')}}); if (r.ok) { const u = await r.json(); garder({jeton: h.get('access_token'), refresh: h.get('refresh_token'), expire: Date.now() + (+h.get('expires_in') || 3600) * 1000, id: u.id, email: u.email || null}); } }
-  charger(true); })();
+function montrerAppareils(l) { if (!l) return; const b = $('appareilsOk'); b.textContent = '';
+  l.forEach(a => { const d = el('div', null, 'rang'), x = el('span'), y = el('span'); x.append(el('b', a.nom || 'Appareil'), a.moi ? ' (celui-ci)' : ''); x.append(el('br'), el('small', a.autorise ? 'Dernière ouverture : ' + depuis(a.vu) : `Demande d'accès n° ${a.numero}, ${depuis(a.cree)}`, 'pale'));
+    const agir = (texte, quoi, question) => { const k = el('button', texte); k.onclick = async () => { if (!confirm(question)) return; try { montrerAppareils(await appeler(quoi, a.id)); if (a.moi) { localStorage.removeItem('s4l_admin'); location.reload(); } } catch (e) { $('maj').textContent = '⚠ Action impossible, réessaie.'; } }; y.append(k, ' '); };
+    if (!a.autorise) agir('Autoriser', 'autoriser', `Autoriser l'appareil n° ${a.numero} ? Il verra tout ce que tu vois.`); agir('Retirer', 'retirer', a.moi ? 'Retirer CET appareil ? Il faudra le faire autoriser à nouveau.' : 'Retirer cet appareil ?'); d.append(x, y); b.append(d); }); }
+$('demander').onclick = () => { if (!lire()) { const o = crypto.getRandomValues(new Uint8Array(32)); try { localStorage.setItem('s4l_admin', [...o].map(x => x.toString(16).padStart(2, '0')).join('')); } catch (e) { return dire('⚠ Ce navigateur bloque l\'enregistrement (navigation privée ?).'); } if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } $('demander').disabled = true; verifier(); };
+$('actualiser').onclick = () => charger(true); $('cherche').oninput = liste; let tour = 0; setInterval(() => { if (L && !document.hidden) charger(++tour % 8 === 0); }, 15000); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (L) charger(true); else if (lire()) verifier(); });
+if (location.hash) history.replaceState(null, '', location.pathname);
+verifier();
 </script>
 </body></html>
