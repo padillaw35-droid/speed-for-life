@@ -17,6 +17,7 @@
   // Ozone Dragonfly 16 ≈ 5 (speedflyingschool.com). Presque aucun fabricant ne publie de finesse pour ses voiles de speed.
   const PUBLIEES = {'Mac Para|Muse 4': 9};
   function profil(v) {                                 // [traînée du profil, portance bras hauts, traînée pilote + suspentes en m²]
+    if (v.mini) return [.024, .6, .42];
     if (v.type === 'parapente') { const c = v.classe || 'B';
       return [/CCC/.test(c) ? .015 : /^D/.test(c) ? .0165 : /^C/.test(c) ? .018 : /^A/.test(c) ? .023 : .0205, /^[CD]/.test(c) ? .55 : .58, .5]; }
     if (v.type === 'mini') return [.024, .6, .42];
@@ -54,11 +55,26 @@
     const l = VOILES.filter(k.choisir).map(v => estimerVoile(v, v.tailles[Math.floor(v.tailles.length / 2)], 85)).sort((a, b) => a.finesse - b.finesse);
     if (l.length) { const m = l[Math.floor(l.length / 2)]; Object.assign(k, {finesse: m.finesse, vitesse: m.vitesse, polaire: m.polaire}); } });
   $('voileFinesse').max = 14;
+  // Tous les parapentes homologués depuis 2015 (voiles.json), et la voile enregistrée sur la page d'accueil ou sur la carte
+  let voilesPretes = false;
+  const taillesAvant = remplirTailles;
+  remplirTailles = () => { taillesAvant(); const v = voileChoisie(); if (v && v.noms) [...selTaille.options].forEach(o => { o.text = `${v.noms[String(+o.value)]} (≈ ${String(+o.value).replace('.', ',')} m²)`; }); };
+  function reprendreVoile() {
+    let memo = null; try { memo = JSON.parse(localStorage.getItem('sfl_ma_voile') || 'null'); } catch (e) {}
+    const v = memo && VOILES.find(x => x.marque === memo.marque && x.modele === memo.modele && (x.type === 'parapente') === (memo.type === 'parapente'));
+    if (v) { selType.value = v.type === 'parapente' ? 'parapente' : 'speed'; remplirMarques(); selMarque.value = v.marque; remplirModeles(); selModele.value = v.modele; remplirTailles();
+      selTaille.value = v.tailles.reduce((a, b) => Math.abs(b - memo.taille) < Math.abs(a - memo.taille) ? b : a); inPoids.value = memo.poids || 85;
+      finesseManuelle = !!memo.finesse; if (memo.finesse) inFinesse.value = memo.finesse; }
+    majVoile(finesseManuelle); voilesPretes = true; }
+  fetch('voiles.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { VOILES.push(...d.plus); const choix = [selMarque.value, selModele.value, selTaille.value]; remplirMarques(); selMarque.value = choix[0]; remplirModeles(); selModele.value = choix[1]; remplirTailles(); selTaille.value = choix[2]; })
+    .catch(() => {}).then(reprendreVoile);
+  $('voileGarder').addEventListener('click', e => { majVoile(finesseManuelle); const b = e.currentTarget, t = "💾 C'est ma voile"; b.textContent = '✅ Voile enregistrée'; setTimeout(() => { b.textContent = t; }, 2500); });
   const majVoileAvant = majVoile;
   majVoile = (...a) => { majVoileAvant(...a); if (!voile || !voile.polaire) return;
     const e = document.createElement('div'); e.className = 'petit'; e.style.marginTop = '3px';
     e.innerHTML = polaireMienne().map(([n, V, f]) => `${n} <b>${f.toFixed(1).replace('.', ',')}</b> à ${V} km/h`).join(' · ')
-      + `<br>${finesseManuelle ? 'Finesse que tu as entrée, appliquée à tous les réglages.' : voile.publiee ? 'Finesse publiée pour ce modèle.' : 'Calculé avec la surface, l\'allongement et la charge du constructeur, qui ne publie pas de finesse pour ce modèle.'}`;
+      + `<br>${finesseManuelle ? 'Finesse que tu as entrée, appliquée à tous les réglages.' : voile.publiee ? 'Finesse publiée pour ce modèle.' : voileChoisie()?.homologue ? `Homologation officielle (${sur(voileChoisie().homologue)}). Finesse estimée d\'après la classe et la surface : le constructeur n\'en publie pas.` : 'Calculé avec la surface, l\'allongement et la charge du constructeur, qui ne publie pas de finesse pour ce modèle.'}`;
+    if (voilesPretes) localStorage.setItem('sfl_ma_voile', JSON.stringify({type: voile.type, marque: voile.marque, modele: voile.modele, taille: voile.taille, poids: voile.poids, finesse: finesseManuelle ? voile.finesse : null}));
     $('voileTxt').insertBefore(e, $('porteeTxt')); zonesCache.clear(); if (carte.getSource('zones-finesse')) { dessinerPuces(); majFinesseVue(); } };
   [selTaille, inPoids].forEach(e => { e.onchange = () => majVoile(); });
   zoneFinesse = async (s, f, V) => {                   // contour atteignable : 36 directions, relief et vent compris

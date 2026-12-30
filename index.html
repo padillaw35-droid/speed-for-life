@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>speed4life · Speed Flying Béarn : où voler, en direct</title>
-<meta name="description" content="speed4life : 7 010 décos en France et dans 104 pays, note de vol, vent en direct, carte 3D et satellite, balises en direct, finesse de ta voile du déco au posé, 722 parapentes homologués, pilotes en vol en direct.">
+<meta name="description" content="speed4life : 7 010 décos en France et dans 104 pays, note de vol, vent en direct, carte 3D et satellite, balises en direct, finesse de ta voile du déco au posé, 42 voiles de speed flying et 722 parapentes homologués, pilotes en vol en direct.">
 <meta property="og:title" content="speed4life · Speed Flying Béarn : où voler, en direct">
 <meta property="og:description" content="7 010 décos en France et dans 104 pays, carte 3D, vent en direct, finesse de ta voile, pilotes en vol.">
 <meta property="og:image" content="img/carte_proche.jpg">
@@ -136,6 +136,14 @@
     .cadre-carte { aspect-ratio:3/4 }
   }
   .logo, nav a { white-space:nowrap } @media (max-width:1400px) { .logo small { display:none } }
+  .maVoile { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; background:linear-gradient(135deg, #1b2a45, var(--carte)); border:1.5px solid var(--or); border-radius:24px; padding:34px }
+  .maVoile ol { list-style:none; counter-reset:v; margin:0; padding:0; display:grid; gap:24px } .maVoile li { counter-increment:v; position:relative; padding-left:58px; color:var(--pale) }
+  .maVoile li b { display:block; color:var(--texte); font-size:19px } .maVoile li::before { content:counter(v); position:absolute; left:0; top:2px; width:40px; height:40px; border-radius:50%; background:var(--or); color:#14100a; font-weight:900; font-size:19px; display:grid; place-items:center }
+  #formVoile { display:grid; gap:12px; min-width:0 } #formVoile label { display:grid; gap:5px; font-size:13.5px; color:var(--pale); min-width:0 } #formVoile select, #formVoile input { width:100%; min-width:0; padding:12px; border-radius:12px; border:1px solid var(--bord); background:#0a1322; color:var(--texte); font:inherit; font-size:16px }
+  .genreV { display:flex; gap:8px } .genreV button { flex:1; padding:11px 6px; border-radius:99px; border:1px solid var(--bord); background:none; color:var(--texte); font:inherit; font-weight:700; cursor:pointer } .genreV .actif { background:var(--or); color:#14100a }
+  .duoV { display:grid; grid-template-columns:1fr 1fr; gap:12px } #vFinesse { background:#0a1322; border-radius:14px; padding:13px 16px; color:var(--pale); font-size:14px } #vFinesse b { color:var(--or); font-size:30px; line-height:1.1; margin-right:8px } #vFinesse .alerte { color:#ff9d8a; display:block }
+  #formVoile .bouton { justify-content:center; text-align:center; font:inherit; font-weight:800; cursor:pointer } #formVoile .bouton[hidden] { display:none } #formVoile small { color:var(--pale) }
+  @media (max-width:820px) { .maVoile { grid-template-columns:1fr; padding:22px; gap:26px } }
   #chercheSpot { width:100%; max-width:560px; display:block; margin:0 auto 26px; padding:14px 18px; border-radius:14px; border:1.5px solid var(--bord); background:var(--carte); color:var(--texte); font:inherit }
   #chercheSpot:focus { outline:none; border-color:var(--or) }
   .rangSpots { margin:18px 0 10px; font-size:17px } .puces { display:flex; flex-wrap:wrap; gap:8px }
@@ -159,7 +167,7 @@
 <body>
 <nav><div class="conteneur">
   <a class="logo" href="#">🪂 speed4life <small style="font-size:11px;letter-spacing:2px;color:var(--pale);font-weight:600">SPEED FLYING BÉARN</small></a>
-  <div class="liens"><a href="#communaute">Communauté</a><a href="#spots">Les spots</a><a href="#comment">Comment ça marche</a><a href="#options">Toutes les options</a><a href="#direct">En direct</a><a href="#securite">Sécurité</a></div>
+  <div class="liens"><a href="#communaute">Communauté</a><a href="#voile">Ma voile</a><a href="#spots">Les spots</a><a href="#comment">Comment ça marche</a><a href="#options">Toutes les options</a><a href="#direct">En direct</a><a href="#securite">Sécurité</a></div>
   <button id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
   <a class="bouton plein" href="carte.html">Carte en direct</a>
 </div></nav>
@@ -177,6 +185,7 @@
     <div class="chiffres">
       <div><b id="nbDecos">7 010</b><span>décos, dont 601 notés en direct</span></div>
       <div><b id="nbPays">104</b><span>pays</span></div>
+      <div><b>42</b><span>voiles de speed flying et mini-voiles</span></div>
       <div><b>722</b><span>parapentes homologués</span></div>
       <div><b id="nbBalises">—</b><span>balises en direct</span></div>
     </div>
@@ -211,6 +220,22 @@
     <a class="bouton tiktok" id="lienTiktok" target="_blank" rel="noopener">🎵 Suis-nous sur TikTok</a>
   </div>
   <p style="text-align:center;color:var(--pale);margin-top:22px">Partage tes vols avec <b style="color:var(--or)">#speed4life</b> · partage toujours volontaire, ta position disparaît 15 minutes après.</p>
+</div></section>
+
+<section id="voile" style="padding-bottom:40px"><div class="conteneur">
+  <div class="titre-section apparait"><small>Ta voile, ta finesse</small><h2>Enregistre ta voile, ta finesse s'affiche sur chaque spot</h2>
+    <p>42 voiles de speed flying et mini-voiles, 722 parapentes : choisis ta marque et ta taille, et la carte dessine jusqu'où <b style="color:var(--or)">toi</b> tu peux aller.</p></div>
+  <div class="maVoile">
+    <ol><li><b>Entre ta voile</b>Marque, modèle, taille et ton poids équipé.</li><li><b>Enregistre-la</b>Une seule fois : elle reste gardée sur cet appareil.</li><li><b>Choisis ton spot</b>Ta finesse et la zone que tu peux atteindre s'affichent, avec le vent du moment.</li></ol>
+    <form id="formVoile">
+      <div class="genreV"><button type="button" data-t="speed" class="actif">Speed flying</button><button type="button" data-t="parapente">Parapente</button></div>
+      <label>Marque<select id="vMarque"></select></label><label>Modèle<select id="vModele"></select></label>
+      <div class="duoV"><label>Taille<select id="vTaille"></select></label><label>Poids équipé (kg)<input id="vPoids" type="number" inputmode="numeric" min="40" max="220" value="85"></label></div>
+      <div id="vFinesse" aria-live="polite"></div>
+      <button class="bouton plein" id="vGarder" type="submit">💾 Enregistrer ma voile</button>
+      <a class="bouton vide" id="vSpot" href="#spots" hidden>📍 Choisir mon spot</a>
+      <small>Poids équipé : toi, la voile, la sellette et le sac. Finesse estimée en air calme : garde toujours de la marge.</small>
+    </form></div>
 </div></section>
 
 <section id="spots" style="padding-bottom:40px"><div class="conteneur">
@@ -257,8 +282,8 @@
 
   <div class="etape apparait">
     <div class="visuel"><span class="halo"></span><img src="img/voile_parapente.jpg" alt="Choix de la voile"><img src="img/voile_descriptif.jpg" alt="Descriptif constructeur"></div>
-    <div><span class="numero">05 · TA VOILE</span><h3>42 speed wings et 722 parapentes</h3>
-      <p>Toutes les speed wings et mini-voiles depuis 2015, et 722 parapentes de 58 marques avec leurs données d'homologation officielles (DHV et Air Turquoise).</p>
+    <div><span class="numero">05 · TA VOILE</span><h3>42 voiles de speed flying et 722 parapentes</h3>
+      <p>42 voiles de speed flying et mini-voiles, et 722 parapentes de 58 marques avec leurs données d'homologation officielles (DHV et Air Turquoise).</p>
       <ul><li>Fourchette de poids, poids de voile, surface projetée</li><li>Alerte si tu es hors fourchette</li><li>Descriptif complet : classe, public visé, révision, tissu, normes</li></ul></div>
   </div>
 
@@ -345,6 +370,31 @@
       $('nbDecos').textContent = fr(f.length + r.speed); $('nbPays').textContent = pays.length; $('chercheSpot').placeholder = `Chercher parmi ${fr(f.length + r.speed)} décos…`; } catch (e) {} })();
   let attente = 0; $('chercheSpot').oninput = () => { clearTimeout(attente); attente = setTimeout(async () => { const q = simple($('chercheSpot').value.trim()); document.querySelectorAll('.puces .actif').forEach((x) => x.classList.remove('actif')); choix = null; if (q.length < 2) { boite.hidden = true; return; }
     try { const tous = [...await lireFrance(), ...await lireMonde()], mots = q.split(/\s+/); if (simple($('chercheSpot').value.trim()) !== q) return; montrer('Résultats', tous.filter((s) => { const n = simple(s.nom + ' ' + s.zone); return mots.every((m) => n.includes(m)); }).map((s) => ({ ...s, montre: true })), 150); } catch (e) {} }, 250); };
+})();
+// ma voile : choix, finesse et enregistrement sur l'appareil ; la carte reprend « sfl_ma_voile »
+(() => { const $ = (id) => document.getElementById(id); let V = [], type = 'speed';
+  // même calcul que la carte (monde.js, polaireVoile, voile au réglage normal)
+  function finesse(v, t, poids) { const c = v.classe || 'B', P = v.type === 'parapente', [cp, cl, sp] = v.mini || v.type === 'mini' ? [.024, .6, .42] : P ? [/CCC/.test(c) ? .015 : /^D/.test(c) ? .0165 : /^C/.test(c) ? .018 : /^A/.test(c) ? .023 : .0205, /^[CD]/.test(c) ? .55 : .58, .5]
+      : v.marque === 'Flare' ? [v.type === 'hybride' ? .03 : .04, .6, .42] : v.type === 'hybride' ? [.059, .6, .42] : [.045 + Math.max(0, 3.8 - (v.ar || 3.6)) * .03, .6, .42];
+    const f = v.marque === 'Mac Para' && v.modele === 'Muse 4' ? 9 : cl / (cp + sp / t + cl * cl / (Math.PI * .9 * (v.ar || (P ? 5.2 : 3.6)))); return [Math.round(f * 10) / 10, Math.round(3.6 * Math.sqrt(2 * 9.81 * poids / (1.225 * t * cl)))]; }
+  const du = (v) => (v.type === 'parapente') === (type === 'parapente'), voile = () => V.find((v) => du(v) && v.marque === $('vMarque').value && v.modele === $('vModele').value), dire = (n) => String(n).replace('.', ',');
+  const remplir = (id, l, choix) => { const s = $(id); s.textContent = ''; l.forEach(([texte, val]) => s.add(new Option(texte, val))); if (choix != null && l.some((x) => String(x[1]) === String(choix))) s.value = choix; };
+  const marques = (c) => { remplir('vMarque', [...new Set(V.filter(du).map((v) => v.marque))].sort((a, b) => a.localeCompare(b)).map((m) => [m, m]), c); };
+  const modeles = (c) => { remplir('vModele', V.filter((v) => du(v) && v.marque === $('vMarque').value).sort((a, b) => a.modele.localeCompare(b.modele, 'fr', { numeric: true })).map((v) => [v.modele + (v.classe ? ` · ${v.classe === 'CCC' ? '' : 'EN '}${v.classe}` : ''), v.modele]), c); };
+  const tailles = (c) => { const v = voile(); remplir('vTaille', v ? v.tailles.map((t) => [v.noms ? `${v.noms[String(+t)]} (≈ ${dire(t)} m²)` : `${dire(t)} m²`, t]) : [], c); };
+  function calcul() { const v = voile(), t = +$('vTaille').value, p = +$('vPoids').value; $('vFinesse').textContent = ''; $('vGarder').textContent = '💾 Enregistrer ma voile'; $('vSpot').hidden = true; if (!v || !t || !(p >= 40 && p <= 220)) { $('vFinesse').textContent = 'Entre un poids équipé entre 40 et 220 kg.'; return null; }
+    const [f, vit] = finesse(v, t, p), b = document.createElement('b'); b.textContent = dire(f); $('vFinesse').append(b, `de finesse · 1 000 m de dénivelé ≈ ${dire(f)} km · ${vit} km/h`);
+    const ptv = (v.ptv_par_taille || {})[String(+t)] || v.ptv; if (ptv && (p < ptv[0] || p > ptv[1])) { const a = document.createElement('span'); a.className = 'alerte'; a.textContent = `⚠ Hors de la fourchette du constructeur : ${ptv[0]} à ${ptv[1]} kg.`; $('vFinesse').append(a); }
+    return { type: v.type, marque: v.marque, modele: v.modele, taille: t, poids: p, finesse: null }; }
+  const genre = (t) => { type = t; document.querySelectorAll('.genreV button').forEach((b) => b.classList.toggle('actif', b.dataset.t === t)); };
+  const enregistree = () => { $('vGarder').textContent = '✅ Voile enregistrée'; $('vSpot').hidden = false; };
+  document.querySelectorAll('.genreV button').forEach((b) => { b.onclick = () => { genre(b.dataset.t); marques(); modeles(); tailles(); calcul(); }; });
+  $('vMarque').onchange = () => { modeles(); tailles(); calcul(); }; $('vModele').onchange = () => { tailles(); calcul(); }; $('vTaille').onchange = calcul; $('vPoids').oninput = calcul;
+  $('formVoile').onsubmit = (e) => { e.preventDefault(); const m = calcul(); if (!m) return; try { localStorage.setItem('sfl_ma_voile', JSON.stringify(m)); enregistree(); } catch (x) { $('vFinesse').textContent = 'Ton navigateur bloque l\'enregistrement (navigation privée ?).'; } };
+  fetch('voiles.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { V = [...d.base, ...d.plus]; let m = null; try { m = JSON.parse(localStorage.getItem('sfl_ma_voile') || 'null'); } catch (e) {}
+    if (m) genre(m.type === 'parapente' ? 'parapente' : 'speed'); marques(m && m.marque); modeles(m && m.modele); tailles(m && m.taille); if (m && m.poids) $('vPoids').value = m.poids; calcul(); if (m) enregistree(); })
+    .catch(() => { $('vFinesse').textContent = 'Liste des voiles indisponible, réessaie dans un instant.'; });
+  window.finesseAccueil = finesse;
 })();
 // téléphone ou ordinateur
 const telephone = matchMedia('(max-width: 860px)');
