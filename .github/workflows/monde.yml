@@ -1,0 +1,33 @@
+name: Spots du monde (une fois par mois)
+on:
+  schedule:
+    - cron: "17 4 2 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["outils/monde.py", ".github/workflows/monde.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: monde
+jobs:
+  monde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow
+      - run: python3 -u outils/monde.py
+      - name: Publier la liste
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r monde /tmp/monde
+          for essai in 1 2 3 4 5 6; do
+            git fetch -q --depth 2 origin main && git reset -q --hard FETCH_HEAD
+            rm -rf monde && cp -r /tmp/monde monde && git add -A monde
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Spots du monde" && git push -q origin HEAD:main && exit 0
+            sleep 7
+          done
+          exit 1
