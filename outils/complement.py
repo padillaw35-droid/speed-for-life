@@ -1,6 +1,7 @@
 """Ajoute à carte.html les nouveautés d'interface que le programme chiffré du relais ne connaît pas encore (PC éteint).
 Sans effet dès que la carte les contient déjà.   Usage : python outils/complement.py [carte.html]"""
 import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -32,6 +33,7 @@ def monde(page, version=""):
         if page.count(avant) != fois:
             return None, avant
         page = page.replace(avant, apres)
+    page = re.sub(r"Speed (?:for|4) Life", "speed4life", page)          # nom du site
     fin = page.rindex("</body>") if "</body>" in page else len(page)
     return page[:fin] + f'<script src="monde.js?v={version}"></script>\n' + page[fin:], None
 

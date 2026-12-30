@@ -1,4 +1,4 @@
-/* Speed for Life : spots du monde, balises mondiales, accès et parkings, marche et vol, finesse par voile.
+/* speed4life : spots du monde, balises mondiales, accès et parkings, marche et vol, finesse par voile.
    Se greffe sur carte.html (outils/complement.py). Données : OpenStreetMap (ODbL), ParaglidingEarth (CC BY-SA 3.0), Open-Meteo,
    NOAA et services météo nationaux. */
 // le site ne s'affiche que chez lui : pas de copie telle quelle, pas d'incrustation dans un autre site
@@ -334,7 +334,7 @@
       carte.fitBounds(b, {padding: tel ? 60 : {left: 380, top: 80, right: 60, bottom: 60}, duration: 1500}); surligner(decoActif);
     } catch (e) { p.circuit = {erreur: e.message}; } p.circuitEnCours = false; if (actif(p)) ecrireFiche(); };
   window.gpxCircuit = () => { const p = POINTS[decoActif], c = p && p.circuit; if (!c || c.erreur) return; const x = t => String(t).replace(/[<>&"]/g, ''), seg = (n, l) => `<trk><name>${n}</name><trkseg>${l.map(q => `<trkpt lat="${q[1].toFixed(6)}" lon="${q[0].toFixed(6)}"/>`).join('')}</trkseg></trk>`, pt = (n, o) => `<wpt lat="${o.lat}" lon="${o.lon}"><name>${x(n)}</name></wpt>`;
-    const g = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Speed for Life" xmlns="http://www.topografix.com/GPX/1/1">${pt('Parking', p.acces.parking)}${pt('Déco ' + p.nom, p)}${pt(c.pose.nom, c.pose)}${c.abri ? pt('Abri ' + (c.abri.nom || c.abri.genre), c.abri) : ''}${p.acces.marche ? seg('Montée', p.acces.marche.trace) : ''}${seg('Vol prévu', p.trace.coords)}${c.retour ? seg('Retour à pied', c.retour.trace) : ''}</gpx>`;
+    const g = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="speed4life" xmlns="http://www.topografix.com/GPX/1/1">${pt('Parking', p.acces.parking)}${pt('Déco ' + p.nom, p)}${pt(c.pose.nom, c.pose)}${c.abri ? pt('Abri ' + (c.abri.nom || c.abri.genre), c.abri) : ''}${p.acces.marche ? seg('Montée', p.acces.marche.trace) : ''}${seg('Vol prévu', p.trace.coords)}${c.retour ? seg('Retour à pied', c.retour.trace) : ''}</gpx>`;
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([g], {type: 'application/gpx+xml'})); a.download = 'marche-et-vol-' + p.nom.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase() + '.gpx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   window.bivouacIci = () => { const b = $('blocBivouac'); if (window.panneauMoitie && document.body.classList.contains('mobile')) window.panneauMoitie('blocBivouac'); else b.scrollIntoView({behavior: 'smooth'}); $('poserBiv').click(); };
 
