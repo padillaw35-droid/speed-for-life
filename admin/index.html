@@ -86,7 +86,7 @@ function enDirect() {
   const vol = L.direct.filter(p => p.activite === 'vol').length; $('tetes').textContent = ''; [[L.presents, `personne${s(L.presents)} sur la carte`], [vol, 'en vol'], [L.direct.length - vol, 'en rando'], [L.bivouacs.length, 'bivouac' + s(L.bivouacs.length)]].forEach(([n, t]) => { const x = el('span'); x.append(el('b', nb(n)), ' ' + t); $('tetes').append(x); });
   $('direct').textContent = ''; if (!L.direct.length) $('direct').append(el('p', 'Personne ne partage sa position en ce moment.', 'pale')); L.direct.forEach(p => $('direct').append(ligne(p.activite === 'rando' ? '🥾' : '🪂', p.pseudo, [p.activite === 'rando' ? 'en rando' : 'en vol', infos(p)], p.maj, () => aller(p.lon, p.lat, 13))));
   $('fil').textContent = ''; if (!L.fil.length) $('fil').append(el('p', 'Rien pour l\'instant.', 'pale'));
-  L.fil.forEach(f => { const [i, t] = FIL[f.t] || ['•', '']; $('fil').append(ligne(i, f.qui, [t, f.quoi], f.quand, f.lat == null ? null : async () => { aller(f.lon, f.lat); if (f.t === 'sortie') tracer(f.ref); })); }); surCarte(); }
+  L.fil.forEach(f => { const [i, t] = FIL[f.t] || ['•', '']; $('fil').append(ligne(i, f.qui, [t, f.quoi], f.quand, f.lat == null ? null : async () => { aller(f.lon, f.lat); if (f.t === 'sortie') tracer(f.ref); })); }); if (D) connectes(); surCarte(); }
 async function tracer(ref) { if (!/^[0-9a-f-]{36}$/.test(ref)) return; const r = await fetch(U + `/rest/v1/sorties?id=eq.${ref}&select=vol,marche`, {headers: {apikey: CLE}}), [x] = r.ok ? await r.json() : []; if (!x) return; vues.sortie = [x.vol, x.marche].filter(Array.isArray); lignes(); }
 const coords = l => (Array.isArray(l) ? l : []).filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map(q => [+q[1], +q[0]]);
 function lignes() { if (!carte || !carte.getSource('traces')) return; carte.getSource('traces').setData({type: 'FeatureCollection', features: [...L.direct.map(p => p.trace), ...(vues.sortie || [])].map(coords).filter(c => c.length > 1).map(c => ({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: c}}))}); }
@@ -117,7 +117,8 @@ function dessiner() {
 function connectes() {
   const minuit = new Date(); minuit.setHours(0, 0, 0, 0); const jour = D.membres.filter(m => m.vu && Date.parse(m.vu) >= minuit.getTime()).sort((a, b) => Date.parse(b.vu) - Date.parse(a.vu));
   $('titreJour').textContent = `Connectés aujourd'hui (${nb(jour.length)})`; $('connectes').textContent = ''; if (!jour.length) $('connectes').append(el('p', 'Aucun adhérent connecté aujourd\'hui pour l\'instant.', 'pale'));
-  jour.forEach(m => $('connectes').append(ligne('🟢', m.pseudo || m.email || 'Sans pseudo', ['vu à ' + new Date(m.vu).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}), m.pseudo ? m.email : ''], m.vu)));
+  jour.forEach(m => { const ou = L && L.direct.find(p => p.id === m.id);
+    $('connectes').append(ligne('🟢', m.pseudo || m.email || 'Sans pseudo', ['vu à ' + new Date(m.vu).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}), [m.pseudo ? m.email : '', ou ? `📍 ${ou.activite === 'rando' ? 'en rando' : 'en vol'}, voir sur la carte` : '📍 position non partagée'].filter(Boolean).join(' · ')], m.vu, ou ? () => aller(ou.lon, ou.lat, 13) : null)); });
   $('anonymesJour').textContent = 'Les visiteurs sans compte n\'ont pas de nom : ils n\'apparaissent pas ici.'; }
 function liste() {
   const q = $('cherche').value.trim().toLowerCase(), l = D.membres.filter(m => !q || ((m.pseudo || '') + ' ' + (m.email || '')).toLowerCase().includes(q)); $('liste').textContent = ''; if (!l.length) $('liste').append(el('p', q ? 'Aucun résultat.' : 'Aucun adhérent pour l\'instant.', 'pale'));
