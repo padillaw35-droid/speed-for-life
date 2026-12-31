@@ -8,7 +8,7 @@
 if (DIRECT_VOL) (() => { try { const j = new Date().toDateString(); if (location.hostname !== 'padillaw35-droid.github.io' || localStorage.getItem('sfl_visite') === j) return; localStorage.setItem('sfl_visite', j);
   const appli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, tel = matchMedia('(pointer: coarse)').matches;
   for (const p of [appli ? 'appli' : 'site', tel ? 'telephone' : 'ordinateur']) fetch(DIRECT_VOL.url + '/rest/v1/rpc/compter_visite', {method: 'POST', headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + DIRECT_VOL.cle, 'Content-Type': 'application/json'}, body: JSON.stringify({p})}).catch(() => {}); } catch (e) {} })();
-document.getElementById('blocEmail')?.insertAdjacentHTML('beforeend', '<div class="petit" style="margin-top:5px">🔒 Ton adresse n\'est jamais montrée aux autres pilotes : seul l\'administrateur du site la voit. Le site compte aussi les spots regardés et les boutons utilisés, sans savoir par qui.</div>');
+document.getElementById('compteTxt')?.insertAdjacentHTML('afterend', '<div class="petit" style="margin-top:5px">🔒 Ton adresse n\'est jamais montrée aux autres pilotes : seul l\'administrateur du site la voit. Avec un compte, il voit aussi quand tu ouvres l\'application (heure et type d\'appareil, effacés au bout de 2 jours). Le site compte les spots regardés et les boutons utilisés, sans savoir par qui.</div>');
 // compteurs anonymes : spots regardés, boutons utilisés (une fois par jour et par appareil), présence sur la carte ; jamais qui
 if (DIRECT_VOL && location.hostname === 'padillaw35-droid.github.io') (() => {
   const envoyer = k => fetch(DIRECT_VOL.url + '/rest/v1/rpc/compter_action', {method: 'POST', headers: {apikey: DIRECT_VOL.cle, Authorization: 'Bearer ' + DIRECT_VOL.cle, 'Content-Type': 'application/json'}, body: JSON.stringify({k})}).catch(() => {});
@@ -18,6 +18,10 @@ if (DIRECT_VOL && location.hostname === 'padillaw35-droid.github.io') (() => {
   const B = {voileGarder: 'voile', ouvrirRecherche: 'recherche', voirFiche: 'fiche', suivreRando: 'suivi', partageRando: 'partage', ajouterSpot: 'ajouter', ajouterSpot2: 'ajouter', ajouterSpot3: 'ajouter'}; if (window.plantage) envoyer('bouton:plantage');
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, input'); if (!b) return; const f = b.dataset.filtre, o = b.getAttribute('onclick') || ''; if (f) noter('filtre:' + f); else if (B[b.id]) noter('bouton:' + B[b.id]); else if (o.startsWith('marcheEtVol')) noter('bouton:circuit'); else if (o.startsWith('gpxCircuit')) noter('bouton:gpx'); }, true);
   const present = () => { if (!document.hidden) envoyer('present'); }; present(); setInterval(present, 300000);
+  // membre connecté à son compte : l'administrateur voit qu'il est en ligne (annoncé dans 👤 Compte) ; sans compte, rien n'est envoyé ici
+  const enLigne = async () => { try { if (document.hidden || !window.communaute || !(JSON.parse(localStorage.getItem('sfl_session') || 'null') || {}).email) return; const s = await communaute.session();
+    if (s && s.email) await fetch(DIRECT_VOL.url + '/rest/v1/rpc/signaler_presence', {method: 'POST', headers: communaute.entetes(s), body: JSON.stringify({appareil: matchMedia('(pointer: coarse)').matches ? 'telephone' : 'ordinateur'})}); } catch (e) {} };
+  setTimeout(enLigne, 3000); setInterval(enLigne, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) enLigne(); });
 })();
 (() => {
   const $ = id => document.getElementById(id), RAD = Math.PI / 180, DIRS8M = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
